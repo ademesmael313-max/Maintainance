@@ -5,30 +5,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.upkeep.app.R
-import com.upkeep.app.ui.component.UpkeepEmptyState
-import com.upkeep.app.ui.component.UpkeepScreenScaffold
-import com.upkeep.app.ui.component.rememberComingSoonAction
-import com.upkeep.app.ui.icon.UpkeepIcons
+import com.upkeep.app.core.design.component.UpkeepEmptyState
+import com.upkeep.app.core.design.component.UpkeepScreenScaffold
+import com.upkeep.app.core.design.icon.UpkeepIcons
 
 /**
- * The next 90 days of upkeep: overdue, this week, this month, later. Phase 3 brings the
- * month strip, swipes and completion; for now the screen states honestly that it is empty.
+ * The next 90 days of upkeep: overdue, this week, this month, later. Phase 3 brings the month
+ * strip, the grouping, swipes and completion; for now the screen says what belongs here.
  */
 @Composable
-fun TimelineScreen(onOpenSettings: () -> Unit) {
-    val addTaskLabel = stringResource(R.string.action_add_task)
-    val onAddTask = rememberComingSoonAction(R.string.action_add_task)
-
+fun TimelineScreen(
+    onOpenSettings: () -> Unit,
+    onAddTask: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     UpkeepScreenScaffold(
         title = stringResource(R.string.destination_timeline),
         onOpenSettings = onOpenSettings,
+        modifier = modifier,
     ) { innerPadding ->
         UpkeepEmptyState(
             icon = UpkeepIcons.Timeline,
             title = stringResource(R.string.timeline_empty_title),
             message = stringResource(R.string.timeline_empty_message),
             modifier = Modifier.padding(innerPadding),
-            actionLabel = addTaskLabel,
+            actionLabel = stringResource(R.string.action_add_task),
             onAction = onAddTask,
         )
     }

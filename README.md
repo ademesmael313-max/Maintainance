@@ -3,8 +3,9 @@
 A calm, offline-first Android app for home maintenance and warranties. Add something you own
 in under 30 seconds, and Upkeep tells you what needs attention and proves what you own.
 
-**Current status: Phase 1 of 6 is complete** — project setup, design system, navigation shell
-and database. Phases 2–6 build on this and are listed at the bottom.
+**Status: Phase 1 (foundation) on branch `arena/26703703-maintainance`.** Foundation only —
+no feature logic. Items, tasks, recurrence, scanning, motion polish and monetisation follow in
+later phases (see the roadmap at the bottom).
 
 ---
 
@@ -13,150 +14,157 @@ and database. Phases 2–6 build on this and are listed at the bottom.
 Requirements: Android Studio (Ladybug or newer), JDK 17, Android SDK 35.
 
 ```bash
-# from the repository root
-./gradlew :app:assembleDebug     # build
-./gradlew :app:installDebug      # install on a connected device / emulator
-./gradlew :app:testDebugUnitTest # JVM tests
-./gradlew :app:connectedDebugAndroidTest # device tests
+./gradlew :app:assembleDebug          # build
+./gradlew :app:installDebug           # install on a device / emulator (minSdk 26)
+./gradlew :app:testDebugUnitTest      # JVM tests
+./gradlew :app:connectedDebugAndroidTest  # device tests
 ```
 
-The Gradle wrapper jar is a binary and is not committed here, so the first sync needs one of:
+The Gradle wrapper jar is a binary and is not committed, so the first sync needs one of:
 
-* **Android Studio** — *File ▸ Open* the repository root, then accept the prompt to use the
-  Gradle wrapper (or *File ▸ Sync Project with Gradle Files*). Studio writes
-  `gradle/wrapper/gradle-wrapper.jar` for you; or
+* **Android Studio** — *File ▸ Open* the repository root and accept the prompt to use the
+  Gradle wrapper (Studio writes `gradle/wrapper/gradle-wrapper.jar`); or
 * **A local Gradle install** — `gradle wrapper --gradle-version 8.11.1`.
 
-Then run the `app` configuration on an emulator or device (minSdk 26 / Android 8.0).
+### Honest note on verification
 
-### What you will see
+This was written in a sandbox with **no JDK, no Android SDK and no access to Google Maven**, so
+**nothing has been compiled or run**. Machine-checked instead: every XML and TOML file parses,
+every `R.string` / `R.plurals` / `@drawable` / `@style` reference resolves, no unused
+resources, every Kotlin package matches its folder, every project-internal import resolves to
+a real declaration, no duplicate declarations, and every file's brackets balance. Libraries
+are pinned to a known-compatible set (AGP 8.7.3 / Kotlin 2.0.21 / Compose BOM 2024.12.01) and
+the APIs used were checked against current docs.
 
-1. **Onboarding** — "What do you own?". Pick a few appliances and press *Continue* (or *Skip
-   for now*). Each pick creates the item and its room, so the Home screen immediately has real
-   content. Onboarding is a gate: it is stored in DataStore, so rotation and process death
-   cannot re-run it.
-2. **Timeline / Home / Vault** — the adaptive navigation shell. Bottom bar on a phone; a rail
-   on a tablet or unfolded foldable (move the app to a large-window emulator to see it).
-3. **Home** — rooms as cards with live item counts, read from Room through Flow.
-4. **The action button** — expands into *Scan receipt*, *Add item*, *Add task*. Those three
-   actions (and the empty-state buttons) currently show an honest snackbar naming the phase
-   they land in, rather than pretending to work.
-5. **Settings** (the sliders icon in every top bar) — theme (system / light / dark), dynamic
-   colour, currency and daily reminder time. All of it persists in DataStore and the whole app
-   re-themes immediately, in light and dark.
-
-Make sure it works: rotate on every screen, kill the app and reopen (state sticks), turn on
-"Remove animations" in accessibility settings (motion becomes fades), and run at a large font
-size.
+Run `./gradlew :app:assembleDebug` and send me the first error; I will fix it before Phase 2.
 
 ---
 
-## Honest note on verification
+## What Phase 1 contains
 
-This phase was written in a sandbox with **no JDK, no Android SDK and no access to Google
-Maven**, so *nothing here has been compiled or run*. What *was* machine-checked: every XML and
-TOML file parses, every `R.string` / `R.plurals` / `@drawable` / `@style` reference resolves to
-a real resource, no unused resources remain, every Kotlin file's package matches its folder,
-and every file's brackets balance. Version numbers are pinned to a mutually compatible set
-(see `gradle/libs.versions.toml`) and the APIs used were checked against current docs.
+**Build** — Gradle with a version catalog, Kotlin 2.0.21, Compose, Material 3, Hilt, Room via
+KSP, DataStore, Navigation Compose (type-safe routes) and Coil.
 
-Expect possible small fixes on first sync. Run `./gradlew :app:assembleDebug` and send me the
-first error if anything fails; I will fix it before starting phase 2.
-
----
-
-## Architecture
-
-Single activity, MVVM with unidirectional data flow, Hilt, Room, DataStore, type-safe
-Navigation Compose.
+**Packages**
 
 ```
 app/src/main/kotlin/com/upkeep/app/
-├── UpkeepApplication.kt              @HiltAndroidApp
-├── MainActivity.kt                   edge-to-edge, theme + onboarding gate
-├── core/util/Formatting.kt           locale-aware time and currency labels
-├── data/
-│   ├── local/
-│   │   ├── UpkeepDatabase.kt         version 1, schemas exported to app/schemas
-│   │   ├── Converters.kt             LocalDate ⇄ epoch day, enums by name
-│   │   ├── entity/                   RoomEntity, ItemEntity, TaskEntity,
-│   │   │                             ServiceLogEntity, DocumentEntity
-│   │   ├── dao/                      one DAO per entity, Flow based
-│   │   └── model/RoomWithItemCount.kt
-│   ├── repository/                   RoomRepository, ItemRepository
-│   └── settings/                     UserSettings + SettingsRepository (DataStore)
-├── di/DatabaseModule.kt              database + DAO providers
-├── feature/
-│   ├── onboarding/                   template list, screen, view model
-│   ├── timeline/                     empty state (phase 3 fills it)
-│   ├── home/                         room grid + counts
-│   ├── vault/                        empty state (phase 4 fills it)
-│   └── settings/                     view model, screen, dialogs
-└── ui/
-    ├── UpkeepApp.kt                  navigation suite + snackbar + action button
-    ├── AppViewModel.kt               theme and onboarding gate state
-    ├── navigation/                   type-safe routes, destinations, NavHost
-    ├── component/                    top bar + scaffold, empty state, loading state,
-    │                                 expanding action button, snackbar queue
-    ├── icon/UpkeepIcons.kt           hand-drawn vector icons (no icon dependency)
-    └── theme/                        colour, type, shape, spacing, motion, theme
+├── UpkeepApplication.kt        @HiltAndroidApp
+├── MainActivity.kt             edge-to-edge; theme + onboarding gate
+├── UpkeepApp.kt                shell: navigation suite, action button
+├── AppViewModel.kt             theme / onboarding state
+├── navigation/                 type-safe routes, destinations, NavHost
+├── core/
+│   ├── common/                 formatting helpers (time, currency labels)
+│   ├── data/                   repositories + SettingsRepository (DataStore)
+│   ├── database/               Room: entities, DAOs, converters, database, Hilt module
+│   ├── design/                 theme tokens, icons, reusable components
+│   └── model/                  Money, Interval, category enums, RoomWithItemCount
+└── feature/
+    ├── timeline/  home/  vault/     the three destinations
+    ├── item/                      item detail (photo + identity; rest in phase 2)
+    ├── settings/                  theme, dynamic colour, currency, reminder time
+    ├── onboarding/                pick your appliances; creates real items and rooms
+    └── placeholder/               one screen backing the three quick actions
 ```
 
-### Decisions worth knowing
+**Design system** (`core/design`)
 
-* **`RoomEntity`, not `Room`.** The data model's *Room* would collide with
-  `androidx.room.Room`; the table is still called `rooms` and the domain word is still "room".
-* **Dates are `LocalDate`**, stored as epoch day, so they are timezone independent. **Money is
-  minor units + ISO currency code** on both items and tasks, never a `Double`.
-* **`app/schemas/`** holds the exported Room schema. Every version bump adds a snapshot and a
-  migration test.
-* **Foreign keys are enforced**: deleting a room detaches its items (`SET NULL`), deleting an
-  item cascades to its tasks, logs and documents.
-* **No INTERNET permission.** The app is offline first; phase 4 (scanner model download) and
-  phase 6 (Play Billing) are the only things that will ever need it.
-* **Motion respects accessibility.** `LocalReduceMotion` observes the system animator duration
-  scale live, so "Remove animations" swaps movement for fades.
-* **Urgency is never colour alone** — icons and labels come with the timeline in phase 3.
-* All user-facing text lives in `res/values/strings.xml`.
+* Dynamic colour on Android 12+, warm clay/sage/lagoon fallback palette, full light and dark
+  schemes.
+* Type scale with tabular figures for numbers, one spacing scale, soft shape tokens.
+* **Motion tokens** (`UpkeepMotion`): durations of 200 / 300 / 400 ms, a responsive spring for
+  finger-driven motion, a calm spring for arriving content, and ready-made enter/exit
+  transitions. `LocalReduceMotion` watches the system animator duration scale live, so
+  "Remove animations" swaps every movement for a fade.
+* Hand-drawn vector icon set — no icon library dependency.
+* Reusable **empty**, **loading** and **error** states, plus a photo component.
 
-### Dependencies added beyond the brief
+**Room** — all five entities with indices, foreign keys and schemas exported to `app/schemas/`:
+`rooms`, `items`, `tasks`, `service_logs`, `documents`. Dates are `LocalDate` (stored as epoch
+day); money is minor units + ISO currency code, never a `Double`.
 
-The brief named Kotlin/Compose/Material 3/Hilt/Room/DataStore/WorkManager/Navigation.
-Phase 1 also resolves these, all strictly required by the named pieces — say the word if you
-would rather avoid any of them:
+**Navigation** — `NavigationSuiteScaffold` with Timeline / Home / Vault (bottom bar on phones,
+rail on large windows), Settings in every top bar, type-safe routes including an argument-carrying
+`ItemDetailRoute(itemId)` and `PlaceholderRoute(kind)`.
+
+**The central action button** — expands into *Scan receipt*, *Add item* and *Add task*; each
+navigates to a real destination (`PlaceholderScreen`) that names the phase which fills it in.
+Back returns to the tab you left, and the button hides on pushed screens.
+
+**Home** — rooms as cards with live item counts, and a *Your things* list (photo, name,
+brand/model) that opens the item screen. Both read Room through Flow; the screen has real
+loading, empty and error branches (error offers a retry).
+
+**Coil** — loads photos from app-private files only. There is no network model anywhere, and
+the app has **no INTERNET permission**.
+
+### Deletion rules (decision + rationale)
+
+Full write-up: **[docs/DATA-LIFECYCLE.md](docs/DATA-LIFECYCLE.md)**. Short version:
+
+| Delete | Effect |
+| --- | --- |
+| **Room** | Items survive: `items.room_id` is `SET NULL` and they become unassigned. A label must never delete records. |
+| **Item** | Cascades to its tasks, its service logs and its documents. A task or receipt without its appliance is meaningless, and orphaned spend would corrupt the cost view. Cost history *is* lost, so the delete confirmation must say so. |
+| **Task** | Cascades to its service logs (history cannot be attributed without the schedule). Retiring a task via a future `archived` flag is the alternative to deleting it. |
+| **Files** | Never touched by SQLite. The repository gathers file paths in the same transaction, deletes files best-effort after commit (a failed unlink must not roll back a user's delete), and a phase-4 orphan sweep cleans up anything left by a crash. Nothing outside app-private storage is ever touched. |
+
+### Versions and dependencies
+
+Pinned in `gradle/libs.versions.toml`: AGP 8.7.3, Kotlin 2.0.21, KSP 2.0.21-1.0.28, Hilt 2.52,
+Room 2.6.1, DataStore 1.1.1, Compose BOM 2024.12.01, Navigation 2.8.5, Coil 2.7.0.
+
+Beyond the libraries named in the brief, this resolves:
 
 | Dependency | Why |
 | --- | --- |
-| `kotlinx-serialization-json` | Type-safe Navigation Compose routes need it. |
-| `androidx.compose.material3:material3-adaptive-navigation-suite` | `NavigationSuiteScaffold` lives here. |
-| `androidx.compose.material3.adaptive:adaptive` | Transitive provider of `ExperimentalMaterial3AdaptiveApi`, pinned explicitly. |
-| KSP (not kapt) | Room and Hilt compilers; faster and the current default. |
-| `androidx.test:runner`, `androidx.room:room-testing` | Device tests for the database. |
+| `kotlinx-serialization-json` | Type-safe Navigation Compose routes require it. |
+| `material3-adaptive-navigation-suite` | `NavigationSuiteScaffold` lives here. |
+| `material3.adaptive:adaptive` | Provider of `ExperimentalMaterial3AdaptiveApi`, pinned explicitly. |
+| KSP (not kapt) | Room and Hilt compilers. |
+| `androidx.test:runner`, `room-testing` | Device tests for the database. |
 
-WorkManager, ML Kit, Billing and Glance are deliberately **not** added yet; each arrives with
-the phase that uses it.
+WorkManager, ML Kit and Play Billing are deliberately absent; each arrives with the phase that
+uses it. Coil 2 pulls OkHttp transitively, which is unused: every image comes from a `File`.
+Swap to Coil 3 for a lighter dependency tree if that matters.
 
 ---
 
-## Testing this phase
+## Check this phase
 
-**JVM** (`./gradlew :app:testDebugUnitTest`): `ConvertersTest` covers leap-day round trips,
-timezone independence, null handling and unknown-enum fallbacks.
+**Launches and navigation**
 
-**Device** (`./gradlew :app:connectedDebugAndroidTest`): `UpkeepDatabaseTest` covers the room
-item-count projection, `SET NULL` on room delete, `CASCADE` on item delete, and date-ordered
-due-task queries in real SQLite.
+- [ ] First launch shows onboarding; *Skip* lands on an empty Timeline.
+- [ ] Picking appliances creates rooms and items; Home shows room cards and *Your things*.
+- [ ] Timeline, Home, Vault all open; Settings opens from every top bar.
+- [ ] The action button opens *Scan receipt*, *Add item* and *Add task* placeholders; system
+      back (and predictive back) returns to the tab you came from, one step at a time.
+- [ ] Tapping a thing in Home opens the item screen with its photo, details and price; back
+      returns to Home.
 
-**Manual checklist**
+**State**
 
-- [ ] First launch shows onboarding; *Skip* leads to an empty Timeline.
-- [ ] Picking the fridge and the smoke alarm creates Kitchen + Hallway, and Home shows the
-      counts; Timeline and Vault show their empty states.
-- [ ] Settings: switching to Dark re-themes everything including the status bar icons.
-- [ ] Settings: currency and reminder time survive a force-stop and cold start.
-- [ ] Rotate on Home and Settings; the action button closes, dialogs keep their draft values.
-- [ ] Tablet emulator: the bottom bar becomes a rail and content is not clipped.
-- [ ] TalkBack: every control is announced; touch targets are at least 48 dp.
+- [ ] Scroll Home, switch to Vault, come back — scroll position is kept.
+- [ ] Fill the Settings dialogs, cancel, reopen — no stale values.
+- [ ] Rotate on every destination and on a placeholder: no crash, no lost scroll, action button
+      collapses, onboarding does not re-run.
+
+**Readability**
+
+- [ ] Light, dark and system-following themes all readable, including status bar icons.
+- [ ] Set display font size to the largest value: no clipped labels, buttons grow instead of
+      cutting text, the settings rows wrap.
+- [ ] Turn on "Remove animations": the action button fades instead of scaling.
+- [ ] TalkBack: every control is announced, touch targets are at least 48 dp, icons without text
+      have content descriptions.
+
+**Tests**
+
+- [ ] `./gradlew :app:testDebugUnitTest` — converters (leap day, timezone independence, nulls,
+      unknown enums), money formatting (fraction digits, unknown currency), interval validation.
+- [ ] `./gradlew :app:connectedDebugAndroidTest` — room/item projection, `SET NULL` on room
+      delete, `CASCADE` on item delete, date-ordered due queries.
 
 ---
 
@@ -164,9 +172,9 @@ due-task queries in real SQLite.
 
 | Phase | Scope |
 | --- | --- |
-| 1 ✅ | Project, theme, navigation shell, database, settings, onboarding |
-| 2 | Items, rooms, tasks, the editor, recurrence engine (`LocalDate` month-end and leap-year rules) with unit tests |
-| 3 | Timeline (month strip, grouping, swipe to complete/snooze, undo), completion → ServiceLog + next due date, daily WorkManager reminders with grouped notifications and Done/Snooze, deep links, boot persistence |
-| 4 | Documents, ML Kit document scanning + on-device OCR, vault grid with filters, global search |
-| 5 | Motion: shared-element item detail, container transforms, task-completion choreography, parallax headers, predictive back, scan-to-vault |
-| 6 | Break mode, home health score, warranty radar, weekend batch, cost view, PDF handover report, Glance widget, Play Billing unlock, biometric lock, ZIP backup/restore |
+| 1 | Foundation: packages, design system, navigation shell, database, placeholders ← this branch |
+| 2 | Items, rooms and tasks: editors with smart defaults, recurrence engine (month ends, leap years, fixed vs. from-completion) with tests; item detail completed |
+| 3 | Timeline: month strip, grouping, swipe to complete/snooze, completion writes a ServiceLog and reschedules, daily WorkManager reminders, deep links |
+| 4 | Documents, ML Kit scanning + on-device OCR, vault grid with filters, global search, orphan-file sweep |
+| 5 | Motion: shared-element item hero, container transforms, completion choreography, parallax headers, predictive back |
+| 6 | Break mode, home health score, warranty radar, weekend batch, cost view, PDF handover, Glance widget, Play Billing unlock, biometric lock, ZIP backup/restore |

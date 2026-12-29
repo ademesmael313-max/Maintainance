@@ -1,9 +1,11 @@
 package com.upkeep.app.feature.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,49 +26,61 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upkeep.app.R
-import com.upkeep.app.data.local.model.RoomWithItemCount
-import com.upkeep.app.ui.component.UpkeepEmptyState
-import com.upkeep.app.ui.component.UpkeepLoadingState
-import com.upkeep.app.ui.component.UpkeepScreenScaffold
-import com.upkeep.app.ui.component.rememberComingSoonAction
-import com.upkeep.app.ui.icon.UpkeepIcons
-import com.upkeep.app.ui.theme.UpkeepSpacing
+import com.upkeep.app.core.database.entity.ItemEntity
+import com.upkeep.app.core.design.component.PhotoImage
+import com.upkeep.app.core.design.component.UpkeepEmptyState
+import com.upkeep.app.core.design.component.UpkeepErrorState
+import com.upkeep.app.core.design.component.UpkeepLoadingState
+import com.upkeep.app.core.design.component.UpkeepScreenScaffold
+import com.upkeep.app.core.design.component.labelRes
+import com.upkeep.app.core.design.icon.UpkeepIcons
+import com.upkeep.app.core.design.theme.UpkeepSpacing
+import com.upkeep.app.core.model.RoomWithItemCount
 
 @Composable
 fun HomeScreen(
     onOpenSettings: () -> Unit,
+    onAddItem: () -> Unit,
+    onOpenItem: (Long) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val addItemLabel = stringResource(R.string.action_add_item)
-    val onAddItem = rememberComingSoonAction(R.string.action_add_item)
 
     UpkeepScreenScaffold(
         title = stringResource(R.string.destination_home),
         onOpenSettings = onOpenSettings,
     ) { innerPadding ->
-        when (val state = uiState) {
-            HomeUiState.Loading -> UpkeepLoadingState(modifier = Modifier.padding(innerPadding))
+        val contentModifier = Modifier.padding(innerPadding)
+        when {
+            uiState.isLoading -> UpkeepLoadingState(modifier = contentModifier)
 
-            HomeUiState.Empty -> UpkeepEmptyState(
+            uiState.hasError -> UpkeepErrorState(
+                modifier = contentModifier,
+                onRetry = viewModel::retry,
+            )
+
+            uiState.isEmpty -> UpkeepEmptyState(
                 icon = UpkeepIcons.Home,
                 title = stringResource(R.string.home_empty_title),
                 message = stringResource(R.string.home_empty_message),
-                modifier = Modifier.padding(innerPadding),
-                actionLabel = addItemLabel,
+                modifier = contentModifier,
+                actionLabel = stringResource(R.string.action_add_item),
                 onAction = onAddItem,
             )
 
-            is HomeUiState.Content -> HomeContent(
-                state = state,
-                modifier = Modifier.padding(innerPadding),
+            else -> HomeContent(
+                state = uiState,
+                onOpenItem = onOpenItem,
+                modifier = contentModifier,
             )
         }
     }
@@ -74,7 +88,8 @@ fun HomeScreen(
 
 @Composable
 private fun HomeContent(
-    state: HomeUiState.Content,
+    state: HomeUiState,
+    onOpenItem: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
@@ -84,7 +99,7 @@ private fun HomeContent(
             start = UpkeepSpacing.lg,
             top = UpkeepSpacing.sm,
             end = UpkeepSpacing.lg,
-            // Leaves room for the action button and the snackbar above it.
+            // Room for the action button above the navigation suite.
             bottom = 112.dp,
         ),
         horizontalArrangement = Arrangement.spacedBy(UpkeepSpacing.md),
@@ -94,20 +109,43 @@ private fun HomeContent(
             Text(
                 text = pluralStringResource(
                     R.plurals.items_tracked,
-                    state.itemCount,
-                    state.itemCount,
+                    state.items.size,
+                    state.items.size,
                     state.rooms.size,
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = UpkeepSpacing.sm),
             )
         }
 
-        items(items = state.rooms, key = { room -> room.id }) { room ->
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            SectionTitle(text = stringResource(R.string.home_rooms_title))
+        }
+
+        items(items = state.rooms, key = { room -> "room-${room.id}" }) { room ->
             RoomCard(room = room)
         }
+
+        if (state.items.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                SectionTitle(text = stringResource(R.string.home_things_title))
+            }
+
+            items(items = state.items, key = { item -> "item-${item.id}" }) { item ->
+                ItemRow(item = item, onClick = { onOpenItem(item.id) })
+            }
+        }
     }
+}
+
+@Composable
+private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier.padding(top = UpkeepSpacing.md, bottom = UpkeepSpacing.xs),
+    )
 }
 
 @Composable
@@ -141,6 +179,53 @@ private fun RoomCard(
     }
 }
 
+@Composable
+private fun ItemRow(
+    item: ItemEntity,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(UpkeepSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PhotoImage(
+            path = item.photoPath,
+            contentDescription = stringResource(R.string.cd_item_photo, item.name),
+            modifier = Modifier.size(56.dp),
+            shape = MaterialTheme.shapes.medium,
+        )
+        val categoryLabel = stringResource(item.category.labelRes())
+        val subtitle = listOfNotNull(item.brand, item.model)
+            .joinToString(separator = " · ")
+            .ifBlank { categoryLabel }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = UpkeepSpacing.md),
+        ) {
+            Text(
+                text = item.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 /** A letter tile, so rooms read apart without a second icon set. */
 @Composable
 private fun RoomInitial(name: String) {
@@ -154,6 +239,7 @@ private fun RoomInitial(name: String) {
                 text = name.trim().take(1).uppercase(),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
             )
         }
     }

@@ -1,0 +1,82 @@
+package com.upkeep.app.core.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.upkeep.app.core.model.ThemeMode
+import com.upkeep.app.core.model.UserSettings
+import com.upkeep.app.core.model.deviceCurrencyCode
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+
+private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "upkeep_settings",
+)
+
+@Singleton
+class SettingsRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
+
+    val settings: Flow<UserSettings> = context.settingsDataStore.data
+        .catch { error ->
+            // A corrupted file must never crash the app: fall back to defaults.
+            if (error is IOException) emit(emptyPreferences()) else throw error
+        }
+        .map { preferences ->
+            UserSettings(
+                themeMode = preferences[Keys.THEME_MODE].toThemeMode(),
+                dynamicColor = preferences[Keys.DYNAMIC_COLOR] ?: true,
+                currencyCode = preferences[Keys.CURRENCY_CODE] ?: deviceCurrencyCode(),
+                reminderHour = preferences[Keys.REMINDER_HOUR] ?: 9,
+                reminderMinute = preferences[Keys.REMINDER_MINUTE] ?: 0,
+                onboardingCompleted = preferences[Keys.ONBOARDING_COMPLETED] ?: false,
+            )
+        }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        context.settingsDataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun setDynamicColor(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.DYNAMIC_COLOR] = enabled }
+    }
+
+    suspend fun setCurrencyCode(code: String) {
+        context.settingsDataStore.edit { it[Keys.CURRENCY_CODE] = code }
+    }
+
+    suspend fun setReminderTime(hour: Int, minute: Int) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.REMINDER_HOUR] = hour.coerceIn(0, 23)
+            preferences[Keys.REMINDER_MINUTE] = minute.coerceIn(0, 59)
+        }
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.settingsDataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
+    }
+
+    private fun String?.toThemeMode(): ThemeMode =
+        ThemeMode.entries.firstOrNull { it.name == this } ?: ThemeMode.SYSTEM
+
+    private object Keys {
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val CURRENCY_CODE = stringPreferencesKey("currency_code")
+        val REMINDER_HOUR = intPreferencesKey("reminder_hour")
+        val REMINDER_MINUTE = intPreferencesKey("reminder_minute")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+    }
+}

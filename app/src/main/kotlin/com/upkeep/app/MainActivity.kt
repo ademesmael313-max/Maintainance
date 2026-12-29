@@ -13,13 +13,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.upkeep.app.data.settings.ThemeMode
+import com.upkeep.app.core.model.ThemeMode
 import com.upkeep.app.feature.onboarding.OnboardingScreen
 import com.upkeep.app.feature.onboarding.OnboardingViewModel
-import com.upkeep.app.ui.AppViewModel
-import com.upkeep.app.ui.UpkeepApp
-import com.upkeep.app.ui.component.UpkeepLoadingState
-import com.upkeep.app.ui.theme.UpkeepTheme
+import com.upkeep.app.core.design.component.UpkeepLoadingState
+import com.upkeep.app.core.design.theme.UpkeepTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

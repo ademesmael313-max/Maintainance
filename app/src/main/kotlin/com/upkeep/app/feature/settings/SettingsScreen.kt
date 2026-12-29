@@ -29,11 +29,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upkeep.app.R
-import com.upkeep.app.core.util.currencyLabel
-import com.upkeep.app.core.util.formatTimeOfDay
-import com.upkeep.app.data.settings.ThemeMode
-import com.upkeep.app.ui.component.UpkeepScreenScaffold
-import com.upkeep.app.ui.theme.UpkeepSpacing
+import com.upkeep.app.core.common.currencyLabel
+import com.upkeep.app.core.common.formatTimeOfDay
+import com.upkeep.app.core.model.ThemeMode
+import com.upkeep.app.core.design.component.UpkeepScreenScaffold
+import com.upkeep.app.core.design.theme.UpkeepSpacing
 
 @Composable
 fun SettingsScreen(

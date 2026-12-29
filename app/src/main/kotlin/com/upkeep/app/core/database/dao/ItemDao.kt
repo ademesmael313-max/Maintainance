@@ -1,0 +1,40 @@
+package com.upkeep.app.core.database.dao
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import com.upkeep.app.core.database.entity.ItemEntity
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ItemDao {
+
+    @Query("SELECT * FROM items ORDER BY name COLLATE NOCASE")
+    fun observeAll(): Flow<List<ItemEntity>>
+
+    @Query("SELECT * FROM items WHERE room_id = :roomId ORDER BY name COLLATE NOCASE")
+    fun observeByRoom(roomId: Long): Flow<List<ItemEntity>>
+
+    @Query("SELECT * FROM items WHERE id = :id LIMIT 1")
+    fun observeById(id: Long): Flow<ItemEntity?>
+
+    @Query("SELECT * FROM items WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): ItemEntity?
+
+    @Query("SELECT COUNT(*) FROM items")
+    fun observeCount(): Flow<Int>
+
+    @Insert
+    suspend fun insert(item: ItemEntity): Long
+
+    @Insert
+    suspend fun insertAll(items: List<ItemEntity>): List<Long>
+
+    @Update
+    suspend fun update(item: ItemEntity)
+
+    @Delete
+    suspend fun delete(item: ItemEntity)
+}
