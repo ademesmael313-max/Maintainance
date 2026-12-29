@@ -1,6 +1,7 @@
 package com.upkeep.app.core.design.component
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -24,6 +25,7 @@ fun UpkeepTopBar(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     onOpenSettings: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
         title = { Text(text = title, style = MaterialTheme.typography.titleLarge) },
@@ -47,6 +49,7 @@ fun UpkeepTopBar(
                     )
                 }
             }
+            actions()
         },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
     )
@@ -64,11 +67,19 @@ fun UpkeepScreenScaffold(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     onOpenSettings: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { UpkeepTopBar(title = title, onBack = onBack, onOpenSettings = onOpenSettings) },
+        topBar = {
+            UpkeepTopBar(
+                title = title,
+                onBack = onBack,
+                onOpenSettings = onOpenSettings,
+                actions = actions,
+            )
+        },
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         content = content,
     )

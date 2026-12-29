@@ -48,8 +48,6 @@
     <!-- Placeholders for the quick actions -->
     <string name="placeholder_title">Not built yet</string>
     <string name="placeholder_scan_body">The document scanner, cropping and on-device text recognition arrive in phase 4. The route, the entry point and the back behaviour are already in place.</string>
-    <string name="placeholder_add_item_body">The item editor, with only a name required and smart defaults per category, arrives in phase 2.</string>
-    <string name="placeholder_add_task_body">The task editor, with intervals, reminder lead time and part sizes, arrives in phase 2.</string>
 
     <!-- Item categories -->
     <string name="category_refrigerator">Refrigerator</string>
@@ -68,18 +66,15 @@
     <string name="item_detail_title">Item</string>
     <string name="item_detail_not_found_title">This item is gone</string>
     <string name="item_detail_not_found_message">It was deleted, or the link is out of date.</string>
-    <string name="item_detail_next_title">The rest of this screen arrives in phase 2</string>
-    <string name="item_detail_next_message">Warranty countdown, upcoming tasks, service history, documents and total spent.</string>
     <string name="item_label_brand">Brand</string>
     <string name="item_label_model">Model</string>
     <string name="item_label_serial">Serial number</string>
     <string name="item_label_purchased">Purchased</string>
     <string name="item_label_price">Price</string>
-    <string name="item_label_warranty">Warranty ends</string>
 
     <!-- Timeline -->
-    <string name="timeline_empty_title">Nothing scheduled yet</string>
-    <string name="timeline_empty_message">Add reminders to the things you own and they show up here, most urgent first.</string>
+    <string name="timeline_empty_title">The timeline arrives in phase 3</string>
+    <string name="timeline_empty_message">Upcoming work will be grouped here: overdue, this week, this month, later. For now every task lives on its item screen, where you can complete it and undo.</string>
 
     <!-- Home -->
     <string name="home_empty_title">Your home is a blank canvas</string>
@@ -97,21 +92,13 @@
     <string name="onboarding_selected">%1$d selected</string>
 
     <string name="template_fridge">Refrigerator</string>
-    <string name="template_fridge_detail">Water filter every 6 months · Kitchen</string>
     <string name="template_air_conditioner">Air conditioner</string>
-    <string name="template_air_conditioner_detail">Filter clean every 3 months · Living room</string>
     <string name="template_water_filter">Water filter</string>
-    <string name="template_water_filter_detail">Cartridge every 3 months · Kitchen</string>
     <string name="template_smoke_alarm">Smoke alarm</string>
-    <string name="template_smoke_alarm_detail">Test every 6 months · Hallway</string>
     <string name="template_washing_machine">Washing machine</string>
-    <string name="template_washing_machine_detail">Drum clean every 12 months · Laundry</string>
     <string name="template_dishwasher">Dishwasher</string>
-    <string name="template_dishwasher_detail">Filter clean every 3 months · Kitchen</string>
     <string name="template_water_heater">Water heater</string>
-    <string name="template_water_heater_detail">Tank flush every 12 months · Bathroom</string>
     <string name="template_car">Car</string>
-    <string name="template_car_detail">Service every 6 months · Garage</string>
 
     <!-- Rooms -->
     <string name="room_kitchen">Kitchen</string>
@@ -145,5 +132,169 @@
     <string name="settings_choose_reminder_time">Choose a reminder time</string>
     <string name="settings_hour">Hour</string>
     <string name="settings_minutes">Minutes</string>
+
+    <!-- Shared form and action copy -->
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_add_room">Add room</string>
+    <string name="date_not_set">Not set</string>
+    <string name="discard_title">Discard your changes?</string>
+    <string name="discard_message">Nothing on this form has been saved yet.</string>
+    <string name="save_failed">Could not save. Nothing was lost, try again.</string>
+
+    <!-- Intervals -->
+    <string name="interval_unit_days">Days</string>
+    <string name="interval_unit_weeks">Weeks</string>
+    <string name="interval_unit_months">Months</string>
+    <string name="interval_unit_years">Years</string>
+
+    <plurals name="interval_every_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
+
+    <plurals name="interval_every_weeks">
+        <item quantity="one">Every week</item>
+        <item quantity="other">Every %1$d weeks</item>
+    </plurals>
+
+    <plurals name="interval_every_months">
+        <item quantity="one">Every month</item>
+        <item quantity="other">Every %1$d months</item>
+    </plurals>
+
+    <plurals name="interval_every_years">
+        <item quantity="one">Every year</item>
+        <item quantity="other">Every %1$d years</item>
+    </plurals>
+
+    <!-- Due dates -->
+    <string name="task_due_today">Due today</string>
+    <string name="task_due_on">Due %1$s</string>
+
+    <plurals name="task_due_in_days">
+        <item quantity="one">Due tomorrow</item>
+        <item quantity="other">Due in %1$d days</item>
+    </plurals>
+
+    <plurals name="task_overdue">
+        <item quantity="one">1 day overdue</item>
+        <item quantity="other">%1$d days overdue</item>
+    </plurals>
+
+    <!-- Warranty -->
+    <string name="warranty_none">No warranty date</string>
+    <string name="warranty_ends_today">Warranty ends today</string>
+    <string name="warranty_ended_on">Warranty ended %1$s</string>
+    <string name="warranty_until">Cover runs to %1$s</string>
+
+    <plurals name="warranty_days_left">
+        <item quantity="one">Warranty ends tomorrow</item>
+        <item quantity="other">Warranty ends in %1$d days</item>
+    </plurals>
+
+    <!-- Rooms -->
+    <string name="room_add_title">Add a room</string>
+    <string name="room_rename_title">Rename room</string>
+    <string name="room_name_label">Room name</string>
+    <string name="room_name_hint">Kitchen, balcony, workshop</string>
+    <string name="room_name_required">Give the room a name.</string>
+    <string name="room_name_duplicate">You already have a room called that.</string>
+    <string name="room_delete_title">Delete this room?</string>
+    <string name="room_delete_message">Its items stay in Upkeep. They just will not belong to a room any more.</string>
+    <string name="room_move_earlier">Move up</string>
+    <string name="room_move_later">Move down</string>
+    <string name="room_empty_title">No rooms yet</string>
+    <string name="room_empty_message">Rooms are how you find things fast. Add the kitchen, the bathroom, wherever your things live.</string>
+    <string name="cd_room_actions">Options for %1$s</string>
+
+    <!-- Item editor -->
+    <string name="item_add_title">Add an item</string>
+    <string name="item_edit_title">Edit item</string>
+    <string name="item_name_label">Name</string>
+    <string name="item_name_placeholder">Kitchen fridge</string>
+    <string name="item_name_required">A name is the only thing Upkeep needs.</string>
+    <string name="item_field_room">Room</string>
+    <string name="item_field_category">Category</string>
+    <string name="item_field_brand">Brand</string>
+    <string name="item_field_model">Model</string>
+    <string name="item_field_serial">Serial number</string>
+    <string name="item_field_purchase_date">Purchased on</string>
+    <string name="item_field_price">Price</string>
+    <string name="item_field_warranty">Warranty ends</string>
+    <string name="item_field_notes">Notes</string>
+    <string name="item_section_identity">What it is</string>
+    <string name="item_section_details">Details</string>
+    <string name="item_section_money">Money and warranty</string>
+    <string name="item_no_room">No room</string>
+    <string name="item_photo_add">Add a photo</string>
+    <string name="item_photo_change">Change photo</string>
+    <string name="item_photo_remove">Remove photo</string>
+    <string name="item_price_invalid">That does not look like an amount.</string>
+    <string name="item_warranty_before_purchase">The warranty cannot end before the purchase date.</string>
+    <string name="item_delete_title">Delete this item?</string>
+    <string name="item_delete_message">Its tasks, history and documents go too. This cannot be undone.</string>
+
+    <!-- Task editor -->
+    <string name="task_add_title">Add a task</string>
+    <string name="task_edit_title">Edit task</string>
+    <string name="task_title_label">Task</string>
+    <string name="task_title_placeholder">Clean the filter</string>
+    <string name="task_title_required">What needs doing? A name is enough.</string>
+    <string name="task_section_when">When</string>
+    <string name="task_section_cost">Cost and parts</string>
+    <string name="task_item_label">Item</string>
+    <string name="task_item_none">Not linked to an item</string>
+    <string name="task_interval_label">Repeat every</string>
+    <string name="task_next_due_label">Next due</string>
+    <string name="task_fixed_schedule">Fixed schedule</string>
+    <string name="task_fixed_schedule_hint">Keeps the calendar date whether you finish early or late.</string>
+    <string name="task_reminder_lead">Remind me before, in days</string>
+    <string name="task_lead_invalid">Use a number from 0 to 365.</string>
+    <string name="task_interval_invalid">Use a whole number, 1 or more.</string>
+    <string name="task_estimated_cost">Estimated cost</string>
+    <string name="task_part_size">Part size or number</string>
+    <string name="task_suggestion_note">A suggested interval. Check the manual for your model.</string>
+    <string name="task_delete_title">Delete this task?</string>
+    <string name="task_delete_message">Its completion history goes with it.</string>
+    <string name="task_complete_title">Mark done</string>
+    <string name="task_complete_cost">Cost, if you paid something</string>
+    <string name="task_complete_by">Who did it</string>
+    <string name="task_complete_confirm">Done</string>
+    <string name="task_completed_next">Done. Next: %1$s</string>
+    <string name="task_complete_failed">Could not save that completion. Nothing changed.</string>
+    <string name="cd_mark_done">Mark %1$s done</string>
+
+    <!-- Item detail -->
+    <string name="item_detail_tasks_title">Tasks</string>
+    <string name="item_detail_tasks_empty">Nothing scheduled yet. Add the first thing that needs doing.</string>
+    <string name="item_detail_history_title">History</string>
+    <string name="item_detail_history_empty">Every repair and clean shows up here, with what it cost.</string>
+    <string name="item_detail_total_spent">Total spent</string>
+    <string name="item_detail_total_none">Nothing spent yet</string>
+    <string name="item_detail_warranty_title">Warranty</string>
+    <string name="item_detail_add_task">Add a task</string>
+    <string name="item_detail_room">in %1$s</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_suggestion_note">Intervals are a starting point. Check the manual for your model.</string>
+    <string name="onboarding_review_title">Here is what Upkeep will remind you about</string>
+    <string name="onboarding_review_message">Tap a reminder to change how often it repeats. Everything stays editable.</string>
+    <string name="onboarding_task_row">%1$s · %2$s</string>
+    <string name="onboarding_add_things">Add %1$d things</string>
+    <string name="onboarding_add_one">Add 1 thing</string>
+    <string name="onboarding_back_to_picks">Back to the list</string>
+    <string name="onboarding_change_interval">How often</string>
+    <string name="template_fridge_task">Replace the water filter</string>
+    <string name="template_air_conditioner_task">Clean the filter</string>
+    <string name="template_water_filter_task">Replace the cartridge</string>
+    <string name="template_smoke_alarm_task">Test the alarm</string>
+    <string name="template_washing_machine_task">Clean the drum</string>
+    <string name="template_dishwasher_task">Clean the filter</string>
+    <string name="template_water_heater_task">Flush the tank</string>
+    <string name="template_car_task">Service the car</string>
 
 </resources>

@@ -4,7 +4,8 @@ import kotlinx.serialization.Serializable
 
 /**
  * Type-safe Navigation Compose routes. Arguments become constructor properties, so the
- * compiler checks every link between screens.
+ * compiler checks every link between screens. A zero id means "new" rather than null, which
+ * keeps every argument a non-null primitive.
  */
 
 @Serializable
@@ -19,17 +20,22 @@ data object VaultRoute
 @Serializable
 data object SettingsRoute
 
-/** Item detail. The real screen arrives in phase 2; the route already carries the id. */
 @Serializable
 data class ItemDetailRoute(val itemId: Long)
 
-/** One of the three quick actions from the central button, until its real flow lands. */
+/** Add an item (itemId 0) or edit one; [roomId] preselects a room for a new item. */
+@Serializable
+data class ItemEditorRoute(val itemId: Long = 0L, val roomId: Long = 0L)
+
+/** Add a task (taskId 0) or edit one; [itemId] links a new task to an item. */
+@Serializable
+data class TaskEditorRoute(val taskId: Long = 0L, val itemId: Long = 0L)
+
+/** The one quick action still waiting for its phase: the document scanner. */
 @Serializable
 data class PlaceholderRoute(val kind: PlaceholderKind)
 
 @Serializable
 enum class PlaceholderKind {
     SCAN_RECEIPT,
-    ADD_ITEM,
-    ADD_TASK,
 }

@@ -8,8 +8,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.upkeep.app.feature.home.HomeScreen
 import com.upkeep.app.feature.item.ItemDetailScreen
+import com.upkeep.app.feature.item.ItemEditorScreen
 import com.upkeep.app.feature.placeholder.PlaceholderScreen
 import com.upkeep.app.feature.settings.SettingsScreen
+import com.upkeep.app.feature.task.TaskEditorScreen
 import com.upkeep.app.feature.timeline.TimelineScreen
 import com.upkeep.app.feature.vault.VaultScreen
 
@@ -19,9 +21,6 @@ fun UpkeepNavHost(
     modifier: Modifier = Modifier,
 ) {
     val openSettings: () -> Unit = { navController.navigate(SettingsRoute) }
-    val openPlaceholder: (PlaceholderKind) -> Unit = { kind ->
-        navController.navigate(PlaceholderRoute(kind))
-    }
     val back: () -> Unit = { navController.popBackStack() }
 
     NavHost(
@@ -32,20 +31,22 @@ fun UpkeepNavHost(
         composable<TimelineRoute> {
             TimelineScreen(
                 onOpenSettings = openSettings,
-                onAddTask = { openPlaceholder(PlaceholderKind.ADD_TASK) },
+                onAddTask = { navController.navigate(TaskEditorRoute()) },
             )
         }
         composable<HomeRoute> {
             HomeScreen(
                 onOpenSettings = openSettings,
-                onAddItem = { openPlaceholder(PlaceholderKind.ADD_ITEM) },
+                onAddItem = { navController.navigate(ItemEditorRoute()) },
                 onOpenItem = { itemId -> navController.navigate(ItemDetailRoute(itemId)) },
             )
         }
         composable<VaultRoute> {
             VaultScreen(
                 onOpenSettings = openSettings,
-                onScanReceipt = { openPlaceholder(PlaceholderKind.SCAN_RECEIPT) },
+                onScanReceipt = {
+                    navController.navigate(PlaceholderRoute(PlaceholderKind.SCAN_RECEIPT))
+                },
             )
         }
         composable<SettingsRoute> {
@@ -58,7 +59,30 @@ fun UpkeepNavHost(
             )
         }
         composable<ItemDetailRoute> {
-            ItemDetailScreen(onBack = back)
+            ItemDetailScreen(
+                onBack = back,
+                onEditItem = { itemId -> navController.navigate(ItemEditorRoute(itemId = itemId)) },
+                onAddTask = { itemId -> navController.navigate(TaskEditorRoute(itemId = itemId)) },
+                onEditTask = { taskId -> navController.navigate(TaskEditorRoute(taskId = taskId)) },
+            )
+        }
+        composable<ItemEditorRoute> {
+            // The editor reads itemId and roomId from its SavedStateHandle via the VM.
+            ItemEditorScreen(
+                onBack = back,
+                onSaved = { savedId, wasNew ->
+                    // A new item is worth showing straight away; an edit returns where you were.
+                    navController.popBackStack()
+                    if (wasNew) navController.navigate(ItemDetailRoute(savedId))
+                },
+                onDeleted = back,
+            )
+        }
+        composable<TaskEditorRoute> {
+            TaskEditorScreen(
+                onBack = back,
+                onFinished = back,
+            )
         }
     }
 }

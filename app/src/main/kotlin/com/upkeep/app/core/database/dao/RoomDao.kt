@@ -47,4 +47,16 @@ interface RoomDao {
 
     @Query("SELECT COUNT(*) FROM rooms")
     suspend fun count(): Int
+
+    @Query("SELECT * FROM rooms ORDER BY sort_order, name COLLATE NOCASE")
+    suspend fun getAllOrdered(): List<RoomEntity>
+
+    @Query("SELECT COALESCE(MAX(sort_order), -1) FROM rooms")
+    suspend fun maxSortOrder(): Int
+
+    @Query("SELECT COUNT(*) FROM rooms WHERE name = :name AND id != :excludingId")
+    suspend fun countByName(name: String, excludingId: Long): Int
+
+    @Update
+    suspend fun updateAll(rooms: List<RoomEntity>)
 }
