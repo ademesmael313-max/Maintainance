@@ -47,6 +47,20 @@
             </intent-filter>
         </activity>
 
+        <!--
+            Handover reports: the share sheet gets a read grant for exactly one file in
+            files/reports/, never for the app's private directories.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- Done and Snooze on a notification: hands the write to WorkManager. -->
         <receiver
             android:name=".core.notifications.ReminderActionReceiver"

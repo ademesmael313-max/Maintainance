@@ -8,12 +8,15 @@ import com.upkeep.app.core.database.dao.TaskDao
 import com.upkeep.app.core.database.entity.ServiceLogEntity
 import com.upkeep.app.core.database.entity.TaskEntity
 import com.upkeep.app.core.model.TaskCounts
+import com.upkeep.app.core.model.cost.CostLedger
+import com.upkeep.app.core.model.cost.CurrencyTotal
 import com.upkeep.app.core.model.recurrence.RecurrenceCalculator
 import com.upkeep.app.core.model.timeline.TimelineTask
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** Everything Undo needs to reverse a snooze. */
 data class TaskSnooze(
@@ -42,12 +45,35 @@ class TaskRepository @Inject constructor(
 
     fun observeTasksForItem(itemId: Long): Flow<List<TaskEntity>> = taskDao.observeForItem(itemId)
 
+    /** Every task, for reports that describe the whole household. */
+    fun observeAllTasks(): Flow<List<TaskEntity>> = taskDao.observeAll()
+
     fun observeTask(taskId: Long): Flow<TaskEntity?> = taskDao.observeById(taskId)
 
     fun observeLogsForItem(itemId: Long): Flow<List<ServiceLogEntity>> =
         serviceLogDao.observeForItem(itemId)
 
-    fun observeTotalSpent(itemId: Long): Flow<Long> = serviceLogDao.observeTotalCostForItem(itemId)
+    /** What a thing has cost, per currency. Never one number: two currencies cannot be added. */
+    fun observeTotalSpent(itemId: Long): Flow<List<CurrencyTotal>> =
+        serviceLogDao.observeCostsForItem(itemId).map { rows ->
+            CostLedger.totalsOf(
+                rows.map { row -> CostLedger.Amount(row.costMinor, row.currencyCode) },
+            )
+        }
+
+    /** Every priced completion with its thing, for the cost view. */
+    fun observeCostLedger(): Flow<List<CostLedger.Line>> =
+        serviceLogDao.observeCostLogs().map { rows ->
+            rows.map { row ->
+                CostLedger.Line(
+                    itemId = row.itemId,
+                    itemName = row.itemName,
+                    date = row.dateDone,
+                    amountMinor = row.costMinor,
+                    currencyCode = row.currencyCode,
+                )
+            }
+        }
 
     /** Tasks due on or before [endDate], overdue included, with their item names. */
     fun observeTimeline(endDate: LocalDate): Flow<List<TimelineTask>> =

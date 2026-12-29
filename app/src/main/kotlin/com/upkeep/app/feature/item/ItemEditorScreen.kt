@@ -221,6 +221,12 @@ fun ItemEditorScreen(
                                 null
                             },
                         )
+                        UpkeepTextField(
+                            value = form.technicianContact,
+                            onValueChange = viewModel::updateTechnicianContact,
+                            label = stringResource(R.string.item_field_technician),
+                            supportingText = stringResource(R.string.item_field_technician_hint),
+                        )
                     }
 
                     UpkeepSectionCard(title = stringResource(R.string.item_section_money)) {

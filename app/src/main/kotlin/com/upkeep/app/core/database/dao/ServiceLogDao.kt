@@ -1,11 +1,28 @@
 package com.upkeep.app.core.database.dao
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import com.upkeep.app.core.database.entity.ServiceLogEntity
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+
+/** One completion, priced, with the thing it belongs to. The cost view's raw material. */
+data class CostLogRow(
+    @ColumnInfo(name = "item_id") val itemId: Long?,
+    @ColumnInfo(name = "item_name") val itemName: String?,
+    @ColumnInfo(name = "date_done") val dateDone: LocalDate,
+    @ColumnInfo(name = "cost_minor") val costMinor: Long?,
+    @ColumnInfo(name = "currency_code") val currencyCode: String?,
+)
+
+/** Just the money, for one thing. */
+data class CostAmount(
+    @ColumnInfo(name = "cost_minor") val costMinor: Long?,
+    @ColumnInfo(name = "currency_code") val currencyCode: String?,
+)
 
 @Dao
 interface ServiceLogDao {

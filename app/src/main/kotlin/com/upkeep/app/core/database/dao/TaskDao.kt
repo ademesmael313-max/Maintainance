@@ -68,7 +68,8 @@ interface TaskDao {
                tasks.interval_value AS intervalValue,
                tasks.interval_unit AS intervalUnit,
                tasks.estimated_cost_minor AS estimatedCostMinor,
-               tasks.currency_code AS currencyCode
+               tasks.currency_code AS currencyCode,
+               tasks.part_size AS partSize
         FROM tasks
         LEFT JOIN items ON items.id = tasks.item_id
         WHERE tasks.next_due_date <= :endDate
@@ -88,7 +89,8 @@ interface TaskDao {
                tasks.interval_value AS intervalValue,
                tasks.interval_unit AS intervalUnit,
                tasks.estimated_cost_minor AS estimatedCostMinor,
-               tasks.currency_code AS currencyCode
+               tasks.currency_code AS currencyCode,
+               tasks.part_size AS partSize
         FROM tasks
         LEFT JOIN items ON items.id = tasks.item_id
         WHERE tasks.next_due_date <= :endDate

@@ -54,6 +54,8 @@ import com.upkeep.app.core.design.component.UpkeepLoadingState
 import com.upkeep.app.core.design.component.UpkeepScreenScaffold
 import com.upkeep.app.core.design.component.labelRes
 import com.upkeep.app.core.design.icon.UpkeepIcons
+import com.upkeep.app.core.design.motion.sharedItemBounds
+import com.upkeep.app.core.design.motion.sharedItemPhoto
 import com.upkeep.app.core.design.theme.UpkeepSpacing
 import com.upkeep.app.core.model.RoomWithItemCount
 
@@ -338,6 +340,9 @@ private fun ItemRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            // The container is a shared *bounds* pair with the detail hero, so the card the
+            // user tapped is the card that grows; the photo inside it flies separately.
+            .sharedItemBounds(key = "item-card-${item.id}")
             .clip(MaterialTheme.shapes.large)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(UpkeepSpacing.sm),
@@ -346,7 +351,9 @@ private fun ItemRow(
         PhotoImage(
             path = item.photoPath,
             contentDescription = stringResource(R.string.cd_item_photo, item.name),
-            modifier = Modifier.size(56.dp),
+            modifier = Modifier
+                .size(56.dp)
+                .sharedItemPhoto(key = "item-photo-${item.id}"),
             shape = MaterialTheme.shapes.medium,
         )
         val categoryLabel = stringResource(item.category.labelRes())

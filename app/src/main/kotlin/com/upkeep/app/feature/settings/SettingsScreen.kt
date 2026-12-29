@@ -40,6 +40,8 @@ import com.upkeep.app.core.notifications.rememberNotificationPermissionState
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
+    onOpenCosts: () -> Unit,
+    onOpenReport: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -101,6 +103,22 @@ fun SettingsScreen(
                     checked = settings.remindersEnabled,
                     enabled = true,
                     onCheckedChange = viewModel::setRemindersEnabled,
+                )
+            }
+            item {
+                SectionHeader(titleRes = R.string.settings_section_reports)
+                SettingsRow(
+                    titleRes = R.string.settings_report,
+                    supportingRes = R.string.settings_report_supporting,
+                    onClick = onOpenReport,
+                )
+            }
+            item {
+                SectionHeader(titleRes = R.string.settings_section_costs)
+                SettingsRow(
+                    titleRes = R.string.settings_costs,
+                    supportingRes = R.string.settings_costs_supporting,
+                    onClick = onOpenCosts,
                 )
             }
             item {
@@ -221,7 +239,7 @@ private fun ThemeMode.labelRes(): Int = when (this) {
 @Composable
 private fun SettingsRow(
     @StringRes titleRes: Int,
-    value: String,
+    value: String? = null,
     @StringRes supportingRes: Int,
     onClick: () -> Unit,
 ) {
@@ -242,12 +260,14 @@ private fun SettingsRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = UpkeepSpacing.md),
-        )
+        if (value != null) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = UpkeepSpacing.md),
+            )
+        }
     }
 }
 

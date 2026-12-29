@@ -482,4 +482,99 @@
     <string name="item_documents_title">Documents</string>
     <string name="item_documents_empty">No receipts or manuals yet.</string>
     <string name="item_documents_add">Attach a document</string>
+
+    <!-- Phase 6: break mode -->
+    <string name="item_field_technician">Technician contact</string>
+    <string name="item_field_technician_hint">Name, number or email — shown in break mode</string>
+    <string name="break_mode_title">Break mode</string>
+    <string name="break_mode_open">Something\'s wrong</string>
+    <string name="break_mode_open_hint">Warranty, serial, receipt and who to call</string>
+    <string name="break_warranty_covered">Covered until %1$s</string>
+    <string name="break_warranty_expired">Ran out on %1$s</string>
+    <string name="break_warranty_unknown">No warranty recorded</string>
+    <string name="break_warranty_days">%1$d days left</string>
+    <string name="break_warranty_days_overdue">%1$d days past the end</string>
+    <string name="break_serial_missing">No serial number recorded</string>
+    <string name="break_receipts_title">Proof of purchase</string>
+    <string name="break_receipts_empty">No receipt attached yet. It is worth one tap now rather than a search later.</string>
+    <string name="break_receipts_add">Add a receipt</string>
+    <string name="break_last_service_title">Last service</string>
+    <string name="break_last_service_none">Nothing recorded yet</string>
+    <string name="break_last_service_by">Done by %1$s</string>
+    <string name="break_contact_title">Who to call</string>
+    <string name="break_contact_missing">No contact saved. Add one on the item and it will be here.</string>
+    <string name="break_contact_call">Call</string>
+    <string name="break_contact_email">Email</string>
+    <string name="break_contact_copy">Copy</string>
+    <string name="break_contact_edit">Add contact</string>
+    <string name="break_contact_copied">Contact copied</string>
+    <string name="break_share">Share details</string>
+    <string name="break_share_chooser">Share with…</string>
+    <string name="break_share_heading">%1$s — details</string>
+    <string name="break_share_warranty">Warranty: %1$s</string>
+    <string name="break_share_serial">Serial: %1$s</string>
+    <string name="break_share_last_service">Last service: %1$s</string>
+    <string name="break_share_contact">Contact: %1$s</string>
+    <string name="break_share_notes">Notes: %1$s</string>
+    <string name="break_no_handler">This device has nothing that can open that.</string>
+    <string name="cd_break_receipt">Receipt for %1$s</string>
+    <string name="cd_break_photo">Photo of %1$s</string>
+
+    <!-- Phase 6: costs -->
+    <string name="costs_title">Costs</string>
+    <string name="costs_empty_title">Nothing spent yet</string>
+    <string name="costs_empty_message">Completions with a cost recorded appear here, added up per currency — never across currencies.</string>
+    <string name="costs_by_year">By year</string>
+    <string name="costs_by_item">By thing</string>
+    <string name="costs_standalone">Tasks without a thing</string>
+    <string name="costs_no_amounts">No priced completions</string>
+    <plurals name="costs_unpriced">
+        <item quantity="one">%1$d completion had no cost or no currency and is not included</item>
+        <item quantity="other">%1$d completions had no cost or no currency and are not included</item>
+    </plurals>
+    <plurals name="costs_entries">
+        <item quantity="one">%1$d completion</item>
+        <item quantity="other">%1$d completions</item>
+    </plurals>
+    <string name="settings_section_costs">Money</string>
+    <string name="settings_costs">Costs</string>
+    <string name="settings_costs_supporting">What upkeep has cost, per thing and per year</string>
+
+    <!-- Phase 6: weekend batch -->
+    <string name="batch_title">This weekend</string>
+    <string name="batch_empty_title">Nothing due this week</string>
+    <string name="batch_empty_message">Work due in the next seven days appears here, with one combined list of parts.</string>
+    <string name="batch_parts_title">Parts to buy</string>
+    <string name="batch_parts_empty">No parts noted for this work</string>
+    <string name="batch_no_item">Tasks without a thing</string>
+    <string name="batch_open_item">Open</string>
+    <string name="batch_due">Due %1$s</string>
+    <string name="batch_overdue">Overdue since %1$s</string>
+    <string name="batch_estimate">Estimated</string>
+    <string name="batch_share">Share the list</string>
+    <string name="batch_share_heading">Upkeep — parts for this weekend</string>
+    <string name="batch_share_chooser">Share with…</string>
+    <string name="cd_batch">Open this weekend\'s work</string>
+    <plurals name="batch_jobs">
+        <item quantity="one">%1$d job</item>
+        <item quantity="other">%1$d jobs</item>
+    </plurals>
+
+    <!-- Phase 6: handover report -->
+    <string name="report_title">Handover report</string>
+    <string name="report_intro">A PDF for whoever takes over the home: what is here, what it costs, what is due.</string>
+    <string name="report_include_serials">Serial numbers</string>
+    <string name="report_include_tasks">Recurring upkeep</string>
+    <string name="report_include_money">What has been spent</string>
+    <string name="report_include_documents">Document counts</string>
+    <string name="report_include_contacts">Technician contacts</string>
+    <string name="report_build">Create the PDF</string>
+    <string name="report_building">Writing the report…</string>
+    <string name="report_failed">The report could not be written. Nothing was changed.</string>
+    <string name="report_chooser">Share the report</string>
+    <string name="report_nothing">There is nothing to report yet. Add a thing first.</string>
+    <string name="report_summary">%1$d things · %2$d rooms · %3$d documents</string>
+    <string name="settings_section_reports">Reports</string>
+    <string name="settings_report">Handover report</string>
+    <string name="settings_report_supporting">A PDF summary you can send to a new owner or a technician</string>
 </resources>
