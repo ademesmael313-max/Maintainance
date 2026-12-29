@@ -23,8 +23,10 @@ object DatabaseModule {
     fun provideDatabase(@ApplicationContext context: Context): UpkeepDatabase =
         // Foreign keys are enforced by Room, so deleting a room detaches its items and
         // deleting an item removes its tasks, logs and documents.
-        // Migrations are added (and tested) as the schema grows; see app/schemas.
-        Room.databaseBuilder(context, UpkeepDatabase::class.java, UpkeepDatabase.NAME).build()
+        // No destructive fallback: a missing migration is a bug to fix, not data to drop.
+        Room.databaseBuilder(context, UpkeepDatabase::class.java, UpkeepDatabase.NAME)
+            .addMigrations(*UpkeepMigrations)
+            .build()
 
     @Provides
     fun provideRoomDao(database: UpkeepDatabase): RoomDao = database.roomDao()

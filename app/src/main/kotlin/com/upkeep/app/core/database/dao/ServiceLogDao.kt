@@ -33,4 +33,15 @@ interface ServiceLogDao {
 
     @Query("SELECT COALESCE(SUM(cost_minor), 0) FROM service_logs WHERE task_id = :taskId")
     suspend fun totalCostForTask(taskId: Long): Long
+
+    @Query("DELETE FROM service_logs WHERE id = :logId")
+    suspend fun deleteById(logId: Long)
+
+    @Query(
+        """
+        SELECT COALESCE(SUM(cost_minor), 0) FROM service_logs
+        WHERE task_id IN (SELECT id FROM tasks WHERE item_id = :itemId)
+        """,
+    )
+    fun observeTotalCostForItem(itemId: Long): Flow<Long>
 }

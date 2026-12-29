@@ -57,6 +57,36 @@ Upkeep has no storage permissions, no `INTERNET` permission and no shared-file a
 deleted document removes a copy the app made, never the photo the user took.
 
 ### 6. Deletion is permanent (for now)
-There is no soft-delete column in schema version 1. If phase 3 adds "Undo" to item deletion,
-it needs a `deleted_at` column plus a migration — a deliberate decision to make later, not an
-accident of the schema.
+There is no soft-delete column in schema version 2. If a later phase adds "Undo" to *item*
+deletion, it needs a `deleted_at` column plus a migration — a deliberate decision to make later,
+not an accident of the schema.
+
+Deleting a task **completion**, by contrast, is fully reversible: see below.
+
+## Completion is a write, and Undo is a second write
+
+Marking a task done writes two things that must agree:
+
+1. a `service_logs` row (the history entry, with optional cost and who did it), and
+2. the task's new `next_due_date`, calculated by `RecurrenceCalculator`.
+
+Both happen inside one `RoomDatabase.withTransaction` block in `TaskRepository.completeTask`,
+so no observer can ever see "done but not rescheduled" or the reverse. The returned
+`TaskCompletion` carries the new log id and the *previous* due date; that object is the entire
+state Undo needs, which is why Undo cannot guess and cannot restore the wrong date.
+
+`undoCompletion` deletes the log by id and writes the previous due date back, again in one
+transaction. It is idempotent: running it twice leaves the same state.
+
+The phases here are deliberately asymmetric with deletion: a completion is another row, so
+reversing it is exact. A deleted *item* is gone along with its subtree, so undoing that would
+need a soft delete, and it does not pretend to offer one.
+
+## Schema version 2
+
+`tasks.anchor_date` was added for fixed calendar schedules. It is nullable and additive, so
+existing rows keep working: a null anchor falls back to the task's current due date when the
+schedule is read (`TaskEntity.toSchedule()`). `MIGRATION_1_2` performs a single
+`ALTER TABLE tasks ADD COLUMN anchor_date INTEGER`; there is **no destructive fallback** in the
+builder, because silently dropping a user's history is never the right answer to a missing
+migration.

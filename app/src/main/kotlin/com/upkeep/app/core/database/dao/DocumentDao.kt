@@ -42,4 +42,7 @@ interface DocumentDao {
 
     @Query("SELECT COUNT(*) FROM documents")
     fun observeCount(): Flow<Int>
+
+    @Query("SELECT file_path FROM documents WHERE item_id = :itemId")
+    suspend fun getPathsForItem(itemId: Long): List<String>
 }

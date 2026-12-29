@@ -23,10 +23,16 @@ interface TaskDao {
     fun observeForItem(itemId: Long): Flow<List<TaskEntity>>
 
     @Query("SELECT * FROM tasks WHERE id = :id LIMIT 1")
+    fun observeById(id: Long): Flow<TaskEntity?>
+
+    @Query("SELECT * FROM tasks WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): TaskEntity?
 
     @Query("SELECT * FROM tasks WHERE next_due_date <= :endDate ORDER BY next_due_date")
     suspend fun getDueBy(endDate: LocalDate): List<TaskEntity>
+
+    @Query("UPDATE tasks SET next_due_date = :nextDueDate WHERE id = :taskId")
+    suspend fun updateNextDueDate(taskId: Long, nextDueDate: LocalDate)
 
     @Insert
     suspend fun insert(task: TaskEntity): Long
@@ -42,4 +48,7 @@ interface TaskDao {
 
     @Query("SELECT COUNT(*) FROM tasks")
     fun observeCount(): Flow<Int>
+
+    @Query("SELECT * FROM tasks WHERE next_due_date BETWEEN :from AND :to ORDER BY next_due_date")
+    fun observeDueBetween(from: LocalDate, to: LocalDate): Flow<List<TaskEntity>>
 }

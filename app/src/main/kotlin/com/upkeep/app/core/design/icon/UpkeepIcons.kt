@@ -251,6 +251,150 @@ object UpkeepIcons {
             }
         }
     }
+
+    /** A tick: done. */
+    val Check: ImageVector by lazy {
+        build("Upkeep.Check") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2.3f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(5f, 12.8f)
+                lineTo(9.8f, 17.6f)
+                lineTo(19f, 6.8f)
+            }
+        }
+    }
+
+    /** A calendar page: a date. */
+    val Calendar: ImageVector by lazy {
+        build("Upkeep.Calendar") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(4.8f, 7.2f)
+                lineTo(19.2f, 7.2f)
+                lineTo(19.2f, 19.4f)
+                lineTo(4.8f, 19.4f)
+                close()
+                moveTo(4.8f, 11.2f)
+                lineTo(19.2f, 11.2f)
+                moveTo(8.6f, 4.2f)
+                lineTo(8.6f, 7.2f)
+                moveTo(15.4f, 4.2f)
+                lineTo(15.4f, 7.2f)
+            }
+            path(fill = SolidColor(Color.Black)) {
+                circle(9f, 14.9f, 1.1f)
+            }
+        }
+    }
+
+    /** A pencil: edit. */
+    val Edit: ImageVector by lazy {
+        build("Upkeep.Edit") {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(15.2f, 3.4f)
+                lineTo(20.6f, 8.8f)
+                lineTo(18.7f, 10.7f)
+                lineTo(13.3f, 5.3f)
+                close()
+                moveTo(12.1f, 6.5f)
+                lineTo(17.5f, 11.9f)
+                lineTo(8.6f, 20.8f)
+                lineTo(3.2f, 21f)
+                lineTo(3.4f, 15.4f)
+                close()
+            }
+        }
+    }
+
+    /** A bin: delete. */
+    val Delete: ImageVector by lazy {
+        build("Upkeep.Delete") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(4.6f, 7.2f)
+                lineTo(19.4f, 7.2f)
+                moveTo(9.4f, 7.2f)
+                lineTo(9.4f, 4.4f)
+                lineTo(14.6f, 4.4f)
+                lineTo(14.6f, 7.2f)
+                moveTo(6.6f, 7.2f)
+                lineTo(7.6f, 20.2f)
+                lineTo(16.4f, 20.2f)
+                lineTo(17.4f, 7.2f)
+                moveTo(10.6f, 10.4f)
+                lineTo(10.9f, 17f)
+                moveTo(13.4f, 10.4f)
+                lineTo(13.1f, 17f)
+            }
+        }
+    }
+
+    /** Chevron up: move earlier in a list. */
+    val ArrowUp: ImageVector by lazy {
+        build("Upkeep.ArrowUp") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(6.2f, 14.8f)
+                lineTo(12f, 8.8f)
+                lineTo(17.8f, 14.8f)
+            }
+        }
+    }
+
+    /** Chevron down: move later in a list. */
+    val ArrowDown: ImageVector by lazy {
+        build("Upkeep.ArrowDown") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(6.2f, 9.2f)
+                lineTo(12f, 15.2f)
+                lineTo(17.8f, 9.2f)
+            }
+        }
+    }
+
+    /** A shield with a tick: warranty cover. */
+    val Shield: ImageVector by lazy {
+        build("Upkeep.Shield") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(12f, 3.4f)
+                lineTo(19.2f, 6.2f)
+                lineTo(19.2f, 12.2f)
+                arcTo(7.2f, 8.4f, 0f, false, true, 12f, 20.6f)
+                arcTo(7.2f, 8.4f, 0f, false, true, 4.8f, 12.2f)
+                lineTo(4.8f, 6.2f)
+                close()
+                moveTo(9f, 12f)
+                lineTo(11.4f, 14.4f)
+                lineTo(15.4f, 9.8f)
+            }
+        }
+    }
 }
 
 private inline fun build(

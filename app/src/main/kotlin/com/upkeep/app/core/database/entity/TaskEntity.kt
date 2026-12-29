@@ -41,6 +41,13 @@ data class TaskEntity(
     val intervalUnit: IntervalUnit = IntervalUnit.MONTHS,
     @ColumnInfo(name = "next_due_date")
     val nextDueDate: LocalDate,
+    /**
+     * Pins a fixed calendar schedule: every occurrence is this date plus whole multiples of
+     * the interval, so a series that starts on the 31st stays on the 31st. Null falls back to
+     * [nextDueDate]. Ignored when [fixedSchedule] is false.
+     */
+    @ColumnInfo(name = "anchor_date")
+    val anchorDate: LocalDate? = null,
     @ColumnInfo(name = "reminder_lead_days")
     val reminderLeadDays: Int = 3,
     @ColumnInfo(name = "estimated_cost_minor")

@@ -4,40 +4,182 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.upkeep.app.core.common.parseMoneyToMinor
 import com.upkeep.app.core.data.ItemRepository
+import com.upkeep.app.core.data.SettingsRepository
+import com.upkeep.app.core.data.TaskCompletion
+import com.upkeep.app.core.data.TaskRepository
 import com.upkeep.app.core.database.entity.ItemEntity
+import com.upkeep.app.core.database.entity.ServiceLogEntity
+import com.upkeep.app.core.database.entity.TaskEntity
 import com.upkeep.app.navigation.ItemDetailRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class ItemDetailContent(
+    val item: ItemEntity,
+    val roomName: String?,
+    val tasks: List<TaskEntity>,
+    val logs: List<ServiceLogEntity>,
+    val totalSpentMinor: Long,
+    val currencyCode: String,
+)
 
 sealed interface ItemDetailUiState {
     data object Loading : ItemDetailUiState
     data object NotFound : ItemDetailUiState
     data object Error : ItemDetailUiState
-    data class Content(val item: ItemEntity) : ItemDetailUiState
+    data class Content(val content: ItemDetailContent) : ItemDetailUiState
+}
+
+/** One-off things that are spoken through a snackbar rather than kept in state. */
+sealed interface ItemDetailEvent {
+    data class Completed(val completion: TaskCompletion) : ItemDetailEvent
+    data object CompletionFailed : ItemDetailEvent
+    data object Undone : ItemDetailEvent
+    data object DeleteFailed : ItemDetailEvent
+    data object Deleted : ItemDetailEvent
 }
 
 @HiltViewModel
 class ItemDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    itemRepository: ItemRepository,
+    private val itemRepository: ItemRepository,
+    private val taskRepository: TaskRepository,
+    settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     private val route: ItemDetailRoute = savedStateHandle.toRoute()
 
-    val uiState: StateFlow<ItemDetailUiState> = itemRepository.observeItem(route.itemId)
-        .map { item ->
-            if (item == null) ItemDetailUiState.NotFound else ItemDetailUiState.Content(item)
+    private val _events = MutableSharedFlow<ItemDetailEvent>(extraBufferCapacity = 8)
+    val events: SharedFlow<ItemDetailEvent> = _events.asSharedFlow()
+
+    /** The task whose "mark done" sheet is open, if any. */
+    private val _completionTarget = MutableStateFlow<TaskEntity?>(null)
+    val completionTarget: StateFlow<TaskEntity?> = _completionTarget.asStateFlow()
+
+    private val _showDeleteDialog = MutableStateFlow(false)
+    val showDeleteDialog: StateFlow<Boolean> = _showDeleteDialog.asStateFlow()
+
+    val uiState: StateFlow<ItemDetailUiState> = combine(
+        itemRepository.observeItemWithRoom(route.itemId),
+        taskRepository.observeTasksForItem(route.itemId),
+        taskRepository.observeLogsForItem(route.itemId),
+        taskRepository.observeTotalSpent(route.itemId),
+        settingsRepository.settings,
+    ) { itemWithRoom, tasks, logs, totalSpent, settings ->
+        if (itemWithRoom == null) {
+            ItemDetailUiState.NotFound
+        } else {
+            ItemDetailUiState.Content(
+                ItemDetailContent(
+                    item = itemWithRoom.item,
+                    roomName = itemWithRoom.roomName,
+                    tasks = tasks,
+                    logs = logs,
+                    totalSpentMinor = totalSpent,
+                    currencyCode = itemWithRoom.item.currencyCode ?: settings.currencyCode,
+                ),
+            )
         }
+    }
         .catch { emit(ItemDetailUiState.Error) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
             initialValue = ItemDetailUiState.Loading,
         )
+
+    fun requestComplete(task: TaskEntity) {
+        _completionTarget.value = task
+    }
+
+    fun dismissComplete() {
+        _completionTarget.value = null
+    }
+
+    /**
+     * Writes the ServiceLog and rolls the due date in one transaction, then tells the screen
+     * so it can offer Undo while the snackbar is up.
+     */
+    fun confirmComplete(costText: String, performedBy: String) {
+        val task = _completionTarget.value ?: return
+        _completionTarget.value = null
+        val currency = (uiState.value as? ItemDetailUiState.Content)?.content?.currencyCode
+            ?: "USD"
+        val trimmedCost = costText.trim()
+        val costMinor = if (trimmedCost.isEmpty()) {
+            null
+        } else {
+            parseMoneyToMinor(trimmedCost, currency)
+        }
+
+        viewModelScope.launch {
+            try {
+                val completion = taskRepository.completeTask(
+                    taskId = task.id,
+                    completedOn = LocalDate.now(),
+                    costMinor = costMinor,
+                    performedBy = performedBy.trim().ifBlank { null },
+                )
+                if (completion != null) {
+                    _events.emit(ItemDetailEvent.Completed(completion))
+                } else {
+                    _events.emit(ItemDetailEvent.CompletionFailed)
+                }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                _events.emit(ItemDetailEvent.CompletionFailed)
+            }
+        }
+    }
+
+    fun undo(completion: TaskCompletion) {
+        viewModelScope.launch {
+            try {
+                taskRepository.undoCompletion(completion)
+                _events.emit(ItemDetailEvent.Undone)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                // Undo is best effort: the snackbar is gone, but the data is untouched.
+            }
+        }
+    }
+
+    fun requestDelete() {
+        _showDeleteDialog.value = true
+    }
+
+    fun dismissDelete() {
+        _showDeleteDialog.value = false
+    }
+
+    fun confirmDelete() {
+        _showDeleteDialog.value = false
+        viewModelScope.launch {
+            try {
+                itemRepository.deleteItem(route.itemId)
+                _events.emit(ItemDetailEvent.Deleted)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Exception) {
+                _events.emit(ItemDetailEvent.DeleteFailed)
+            }
+        }
+    }
 }

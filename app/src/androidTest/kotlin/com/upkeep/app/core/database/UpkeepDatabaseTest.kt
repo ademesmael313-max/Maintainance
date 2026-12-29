@@ -18,8 +18,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Smoke tests for schema version 1: relations, cascades and the converters in real SQLite.
- * Migration tests are added as soon as version 2 exists.
+ * Smoke tests for the current schema in real SQLite: relations, cascades and projections.
+ *
+ * The Room projectors run here too, which is the only place that catches a query that does
+ * not match a column. The 1 to 2 migration is additive and covered once exported schemas are
+ * checked in (phase 6 runs migrations against real snapshots).
  */
 @RunWith(AndroidJUnit4::class)
 class UpkeepDatabaseTest {
@@ -49,10 +52,11 @@ class UpkeepDatabaseTest {
         val rooms = database.roomDao().observeWithItemCounts().first()
 
         assertEquals(2, rooms.size)
-        assertEquals("Garage", rooms[0].name)
-        assertEquals(0, rooms[0].itemCount)
-        assertEquals("Kitchen", rooms[1].name)
-        assertEquals(2, rooms[1].itemCount)
+        // Rooms are ordered by their sort_order, then by name.
+        assertEquals("Kitchen", rooms[0].name)
+        assertEquals(2, rooms[0].itemCount)
+        assertEquals("Garage", rooms[1].name)
+        assertEquals(0, rooms[1].itemCount)
     }
 
     @Test

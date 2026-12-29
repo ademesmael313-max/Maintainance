@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.upkeep.app.core.database.entity.ItemEntity
+import com.upkeep.app.core.model.ItemWithRoom
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -25,6 +26,20 @@ interface ItemDao {
 
     @Query("SELECT COUNT(*) FROM items")
     fun observeCount(): Flow<Int>
+
+    @Query(
+        """
+        SELECT items.*, rooms.name AS room_name
+        FROM items
+        LEFT JOIN rooms ON rooms.id = items.room_id
+        WHERE items.id = :id
+        LIMIT 1
+        """,
+    )
+    fun observeItemWithRoom(id: Long): Flow<ItemWithRoom?>
+
+    @Query("SELECT * FROM items ORDER BY name COLLATE NOCASE")
+    suspend fun getAll(): List<ItemEntity>
 
     @Insert
     suspend fun insert(item: ItemEntity): Long

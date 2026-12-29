@@ -15,8 +15,10 @@ import com.upkeep.app.core.database.entity.ServiceLogEntity
 import com.upkeep.app.core.database.entity.TaskEntity
 
 /**
- * Version 1 of the offline database. Schemas are exported to app/schemas so every future
- * migration can be written and tested against a real snapshot.
+ * The offline database. Schemas are exported to app/schemas so every future migration can be
+ * written and tested against a real snapshot.
+ *
+ * Version 2 added `tasks.anchor_date` for fixed calendar schedules; see [UpkeepMigrations].
  */
 @Database(
     entities = [
@@ -26,7 +28,7 @@ import com.upkeep.app.core.database.entity.TaskEntity
         ServiceLogEntity::class,
         DocumentEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
