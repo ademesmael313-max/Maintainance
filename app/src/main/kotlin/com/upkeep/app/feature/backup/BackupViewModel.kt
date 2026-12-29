@@ -44,7 +44,7 @@ class BackupViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(BackupUiState())
     val uiState: StateFlow<BackupUiState> = _uiState.asStateFlow()
 
-    fun export(target: Uri) = run {
+    fun export(target: Uri) {
         if (_uiState.value.isWorking) return
         _uiState.update { it.copy(isWorking = true, message = null) }
         viewModelScope.launch {
@@ -59,7 +59,7 @@ class BackupViewModel @Inject constructor(
         }
     }
 
-    fun restore(source: Uri) = run {
+    fun restore(source: Uri) {
         if (_uiState.value.isWorking) return
         _uiState.update { it.copy(isWorking = true, message = null) }
         viewModelScope.launch {
