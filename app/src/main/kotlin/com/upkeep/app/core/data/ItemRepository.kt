@@ -30,6 +30,10 @@ class ItemRepository @Inject constructor(
 
     suspend fun getAllItems(): List<ItemEntity> = itemDao.getAll()
 
+    /** Items whose warranty ends on exactly [date]; the reminder worker's alert candidate list. */
+    suspend fun getByWarrantyEnd(date: java.time.LocalDate): List<ItemEntity> =
+        itemDao.getByWarrantyEnd(date)
+
     /** Inserts a new item (id 0) or updates an existing one. Returns the row id. */
     suspend fun saveItem(item: ItemEntity): Long =
         if (item.id == 0L) itemDao.insert(item) else {

@@ -32,6 +32,7 @@ fun UpkeepNavHost(
             TimelineScreen(
                 onOpenSettings = openSettings,
                 onAddTask = { navController.navigate(TaskEditorRoute()) },
+                onOpenTask = { taskId -> navController.navigate(TaskEditorRoute(taskId)) },
             )
         }
         composable<HomeRoute> {

@@ -36,6 +36,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setCurrencyCode(code) }
     }
 
+    fun setRemindersEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setRemindersEnabled(enabled) }
+    }
+
     fun setReminderTime(hour: Int, minute: Int) {
         viewModelScope.launch { settingsRepository.setReminderTime(hour, minute) }
     }

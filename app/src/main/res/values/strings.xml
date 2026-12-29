@@ -73,8 +73,100 @@
     <string name="item_label_price">Price</string>
 
     <!-- Timeline -->
-    <string name="timeline_empty_title">The timeline arrives in phase 3</string>
-    <string name="timeline_empty_message">Upcoming work will be grouped here: overdue, this week, this month, later. For now every task lives on its item screen, where you can complete it and undo.</string>
+    <string name="timeline_empty_title">No upkeep yet</string>
+    <string name="timeline_empty_message">Add a task to something you own and it shows up here, sorted by when it is due.</string>
+    <string name="timeline_quiet_title">Nothing in the next 90 days</string>
+    <string name="timeline_quiet_message">You are clear until then. Tasks further out move up as they get close.</string>
+    <string name="timeline_section_overdue">Overdue</string>
+    <string name="timeline_section_this_week">This week</string>
+    <string name="timeline_section_this_month">This month</string>
+    <string name="timeline_section_later">Later</string>
+    <string name="timeline_section_count">%1$d</string>
+    <string name="timeline_health_title">Up to date</string>
+    <string name="timeline_health_percent">%1$d%%</string>
+    <string name="timeline_health_on_time">Everything is on time</string>
+    <string name="timeline_health_overdue">%1$d of %2$d tasks overdue</string>
+    <string name="timeline_health_empty_title">No number yet</string>
+    <string name="timeline_health_empty_message">Health is the share of your tasks that are not overdue. Add one and the number appears.</string>
+    <string name="timeline_notifications_off">Reminders are off</string>
+    <string name="timeline_notifications_off_message">One nudge a day, only when something is due.</string>
+    <string name="timeline_notifications_off_action">Turn on</string>
+    <string name="timeline_notifications_settings_action">Settings</string>
+    <string name="snooze_title">Snooze until</string>
+    <string name="snooze_tomorrow">Tomorrow</string>
+    <string name="snooze_next_week">Next week</string>
+    <string name="snooze_next_month">In a month</string>
+    <string name="snoozed_until">Snoozed to %1$s</string>
+    <string name="cd_complete_task">Mark %1$s done</string>
+    <string name="cd_snooze_task">Snooze %1$s</string>
+    <string name="swipe_to_complete">Done</string>
+    <string name="swipe_to_snooze">Snooze</string>
+
+    <plurals name="cd_month_tasks">
+        <item quantity="one">%1$s, %2$d task</item>
+        <item quantity="other">%1$s, %2$d tasks</item>
+    </plurals>
+
+    <!-- Completion sheet -->
+    <string name="completion_title">Mark done</string>
+    <string name="completion_date">When did you do it</string>
+    <string name="completion_cost">Cost, if you paid something</string>
+    <string name="completion_who">Who did it</string>
+    <string name="completion_note">Note</string>
+    <string name="cd_completion_photo_picked">The photo you picked</string>
+    <string name="completion_photo_add">Add a photo of the part or receipt</string>
+    <string name="completion_photo_change">Change photo</string>
+    <string name="completion_photo_remove">Remove photo</string>
+    <string name="completion_confirm">Save as done</string>
+    <string name="completion_failed">Could not save that completion. Nothing changed.</string>
+    <string name="cd_completion_photo">Photo of the completed work</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_reminders">Daily reminders</string>
+    <string name="notification_channel_reminders_description">One nudge a day, only when something is due.</string>
+    <string name="notification_channel_warranty">Warranty alerts</string>
+    <string name="notification_channel_warranty_description">A warning 60 days and 14 days before a warranty ends.</string>
+    <string name="notification_action_done">Done</string>
+    <string name="notification_action_snooze">Snooze</string>
+    <string name="notification_due_title_one">One thing needs attention</string>
+    <string name="notification_due_body_more">%1$s · and %2$d more</string>
+    <string name="notification_due_today">due today</string>
+    <string name="notification_task_with_item">%1$s · %2$s</string>
+    <string name="notification_warranty_title">Warranty ending soon</string>
+    <string name="notification_warranty_ended">%1$s · the warranty has ended</string>
+
+    <plurals name="notification_due_title_many">
+        <item quantity="one">%1$d thing needs attention</item>
+        <item quantity="other">%1$d things need attention</item>
+    </plurals>
+
+    <plurals name="notification_overdue_by">
+        <item quantity="one">%1$d day overdue</item>
+        <item quantity="other">%1$d days overdue</item>
+    </plurals>
+
+    <plurals name="notification_due_in">
+        <item quantity="one">due tomorrow</item>
+        <item quantity="other">due in %1$d days</item>
+    </plurals>
+
+    <plurals name="notification_warranty_left">
+        <item quantity="one">%1$s · warranty ends tomorrow</item>
+        <item quantity="other">%1$s · warranty ends in %2$d days</item>
+    </plurals>
+
+    <!-- Settings: reminders and notifications -->
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_reminders_switch">Daily reminder</string>
+    <string name="settings_reminders_switch_supporting">One notification a day at the time below, and only when something is due.</string>
+    <string name="settings_notifications">Notification permission</string>
+    <string name="settings_notifications_on">Allowed</string>
+    <string name="settings_notifications_off">Blocked</string>
+    <string name="settings_notifications_supporting">Warranty alerts and daily reminders both need this.</string>
+    <string name="settings_notifications_enable">Turn on notifications</string>
+    <string name="settings_notifications_denied">Notifications are blocked. Upkeep works fine without them, and you can turn them on in system settings.</string>
+    <string name="settings_notifications_open_settings">Open system settings</string>
+    <string name="settings_reminders_need_permission">Turn on notifications to receive reminders.</string>
 
     <!-- Home -->
     <string name="home_empty_title">Your home is a blank canvas</string>
@@ -126,7 +218,6 @@
     <string name="settings_currency_supporting">Used for prices, costs and receipts.</string>
     <string name="settings_reminder_time">Daily reminder time</string>
     <string name="settings_reminder_time_supporting">One gentle nudge a day when something is due.</string>
-    <string name="settings_reminder_inactive">Reminders switch on in phase 3 of this build.</string>
     <string name="settings_privacy_supporting">App lock, encrypted backup and the one-time unlock arrive in phase 6.</string>
     <string name="settings_choose_currency">Choose a currency</string>
     <string name="settings_choose_reminder_time">Choose a reminder time</string>
@@ -260,10 +351,6 @@
     <string name="task_suggestion_note">A suggested interval. Check the manual for your model.</string>
     <string name="task_delete_title">Delete this task?</string>
     <string name="task_delete_message">Its completion history goes with it.</string>
-    <string name="task_complete_title">Mark done</string>
-    <string name="task_complete_cost">Cost, if you paid something</string>
-    <string name="task_complete_by">Who did it</string>
-    <string name="task_complete_confirm">Done</string>
     <string name="task_completed_next">Done. Next: %1$s</string>
     <string name="task_complete_failed">Could not save that completion. Nothing changed.</string>
     <string name="cd_mark_done">Mark %1$s done</string>

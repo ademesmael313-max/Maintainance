@@ -4,7 +4,11 @@
     <!--
         Offline first: no INTERNET permission. Phase 4 (ML Kit scanner download) and
         phase 6 (Play Billing) will add it, and only those features will use it.
+
+        POST_NOTIFICATIONS is a runtime permission: the app is fully usable when it is denied,
+        and Settings offers a way to turn it on later.
     -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".UpkeepApplication"
@@ -22,13 +26,29 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.Upkeep"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- upkeep://timeline: what a notification opens, from cold or from the background. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="timeline"
+                    android:scheme="upkeep" />
+            </intent-filter>
         </activity>
+
+        <!-- Done and Snooze on a notification: hands the write to WorkManager. -->
+        <receiver
+            android:name=".core.notifications.ReminderActionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

@@ -11,6 +11,7 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ import com.upkeep.app.navigation.ItemEditorRoute
 import com.upkeep.app.navigation.PlaceholderKind
 import com.upkeep.app.navigation.PlaceholderRoute
 import com.upkeep.app.navigation.TaskEditorRoute
+import com.upkeep.app.navigation.TimelineRoute
 import com.upkeep.app.navigation.UpkeepDestination
 import com.upkeep.app.navigation.UpkeepNavHost
 import com.upkeep.app.navigation.matches
@@ -42,12 +44,26 @@ import com.upkeep.app.navigation.matches
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-fun UpkeepApp() {
+fun UpkeepApp(
+    openTimeline: Boolean = false,
+    onTimelineOpened: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val onTopLevelDestination = UpkeepDestination.entries.any { currentDestination.matches(it) }
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // A notification tap asks for the Timeline: pop back to it whatever screen was restored.
+    LaunchedEffect(openTimeline) {
+        if (openTimeline) {
+            navController.navigate(TimelineRoute) {
+                popUpTo(navController.graph.startDestinationId) { inclusive = false }
+                launchSingleTop = true
+            }
+            onTimelineOpened()
+        }
+    }
 
     val fabActions = listOf(
         FabAction(
