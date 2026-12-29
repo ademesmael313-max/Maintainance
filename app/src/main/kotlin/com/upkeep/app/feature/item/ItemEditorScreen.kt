@@ -254,10 +254,10 @@ fun ItemEditorScreen(
                 UpkeepSaveBar(
                     enabled = form.name.isNotBlank() && !uiState.isSaving,
                     isSaving = uiState.isSaving,
-                    errorText = if (uiState.saveFailed) {
-                        stringResource(R.string.save_failed)
-                    } else {
-                        null
+                    errorText = when {
+                        uiState.limitReached -> stringResource(R.string.limit_reached)
+                        uiState.saveFailed -> stringResource(R.string.save_failed)
+                        else -> null
                     },
                     onSave = viewModel::save,
                 )

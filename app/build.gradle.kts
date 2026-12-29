@@ -81,6 +81,18 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     implementation(libs.androidx.compose.material3.adaptive.core)
 
+    // The optional app lock: biometrics with the device PIN as the fallback.
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.fragment.ktx)
+
+    // The one purchase. Billing talks to the Play Store app over a local service, but Google
+    // Play also needs a socket for the purchase itself, hence the INTERNET permission.
+    implementation(libs.android.billing.ktx)
+
+    // The home-screen widget is Compose, but drawn by the launcher rather than by this app.
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
+
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
 

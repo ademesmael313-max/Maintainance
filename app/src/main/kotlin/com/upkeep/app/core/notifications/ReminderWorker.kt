@@ -32,6 +32,10 @@ class ReminderWorker(
         )
         val settingsRepository = entryPoint.settingsRepository()
 
+        // The widget shows dates, so it has to be re-rendered even on a quiet day: otherwise
+        // "Tomorrow" stays on screen after the day it described.
+        entryPoint.widgetUpdater().refresh()
+
         return try {
             val settings = settingsRepository.settings.first()
             if (!settings.remindersEnabled) return Result.success()

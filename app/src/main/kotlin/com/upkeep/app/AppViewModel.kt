@@ -17,6 +17,7 @@ data class AppUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
     val onboardingCompleted: Boolean = false,
+    val biometricLock: Boolean = false,
 )
 
 @HiltViewModel
@@ -31,6 +32,7 @@ class AppViewModel @Inject constructor(
                 themeMode = settings.themeMode,
                 dynamicColor = settings.dynamicColor,
                 onboardingCompleted = settings.onboardingCompleted,
+                biometricLock = settings.biometricLock,
             )
         }
         .stateIn(

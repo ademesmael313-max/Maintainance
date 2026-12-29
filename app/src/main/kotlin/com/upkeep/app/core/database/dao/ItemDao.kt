@@ -28,6 +28,9 @@ interface ItemDao {
     @Query("SELECT COUNT(*) FROM items")
     fun observeCount(): Flow<Int>
 
+    @Query("SELECT COUNT(*) FROM items")
+    suspend fun count(): Int
+
     @Query(
         """
         SELECT items.*, rooms.name AS room_name

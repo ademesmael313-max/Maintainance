@@ -84,6 +84,10 @@ interface DocumentDao {
     @Query("SELECT file_path FROM documents")
     suspend fun getAllFilePaths(): List<String>
 
+    /** Every document, for a backup. */
+    @Query("SELECT * FROM documents ORDER BY added_at")
+    suspend fun getAll(): List<DocumentEntity>
+
     @Query("SELECT thumbnail_path FROM documents WHERE thumbnail_path IS NOT NULL")
     suspend fun getAllThumbnailPaths(): List<String>
 

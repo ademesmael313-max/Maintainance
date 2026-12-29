@@ -83,6 +83,88 @@ footnote rather than added as zero.
 log regardless of currency — the exact addition the phase forbids. It now sums through the same
 ledger and shows one line per currency.
 
+### The optional app lock
+
+Off by default. When it is on, `AppLockGate` wraps the shell — not any one screen — so there is
+no route that can be deep-linked to or restored around it. It asks for any biometric, with the
+device PIN as the fallback through `BiometricPrompt`'s allowed authenticators; Settings shows the
+switch as unavailable when the device has no screen lock, rather than offering a switch that
+cannot work.
+
+Two decisions keep it from being a nuisance: the app starts locked when the setting is on, which
+is the only way a cold start never flashes the library, and leaving the app relocks it only after
+**30 seconds**, so answering a notification or rotating the phone does not turn a fingerprint into
+a chore. Rotation is a configuration change and the timer lives in a ViewModel that outlives it,
+which is why turning the phone does not ask again. Cancelling the prompt leaves the lock screen
+up with a button — a refusal never falls through to the content.
+
+`MainActivity` is a `FragmentActivity` for this one reason: `BiometricPrompt` needs a
+FragmentManager to survive a configuration change mid-prompt. Compose does not mind which activity
+it draws into.
+
+### Backup and restore
+
+One ZIP holds everything: rooms, things, tasks, service history, documents, and the images
+themselves. `backup.json` plus a `media/` folder; both directions go through the system file
+picker, so there is no storage permission and the app only ever touches the file the user chose.
+
+Two properties are worth the code they cost:
+
+- **Nothing is written until everything is verified.** The ZIP is read into memory and
+  `BackupValidator` — pure and tested — checks the envelope name, the version (a newer file is
+  refused rather than half-read), every media reference, every parent reference, the shape of
+  every media key (no `..`, no absolute paths), and that every required date parses. Only then
+  does a single row or file change, which is what "a damaged ZIP is rejected without touching
+  existing data" means in practice.
+- **A restore adds, it never removes.** Rooms are matched by name and reused; everything else is
+  inserted under fresh ids with its relationships remapped. Reinstalling gives an empty library,
+  so the result is exactly the backup; restoring on top of a full one gives a copy, which is
+  recoverable, rather than a merge that deleted something.
+
+Media is written before the row transaction, so a failure there leaves orphans for the existing
+sweep to delete rather than rows pointing at files that never arrived. The search index needs no
+special case: its triggers fire on insert like any other write.
+
+The purchase is deliberately **not** in the backup. A ZIP is a data file that anyone can edit; a
+licence is a fact about a Google account, and the unlock screen's Restore is how it comes back.
+
+### The one-time unlock
+
+One non-consumable Play Billing product (`upkeep_pro_unlock`) removes the free limit of 12 things.
+No server, no subscription, no account of our own.
+
+The rules the implementation exists to get right:
+
+- **Pending is not purchased.** A purchase in `PENDING` (cash at a shop, a slow bank) writes a
+  pending flag and grants nothing; Play's later callback is the only thing that unlocks.
+- **Acknowledge or be refunded.** Play refunds anything unacknowledged after three days, so every
+  `PURCHASED` purchase is acknowledged — including ones found by Restore.
+- **Restore means ask Play.** The entitlement is cached in its own DataStore file so the unlocked
+  app works offline and after a cold start; Restore queries the account again and can only grant,
+  never revoke. A dropped connection changes nothing.
+- **The limit is on creating, and only on creating.** Editing, completing, deleting, exporting and
+  restoring are never gated, and a restore never counts against the limit — a limit that hides
+  the user's own data would be a data-loss bug with a price tag.
+
+The entitlement lives apart from user settings and apart from anything a backup ZIP carries: a
+purchase is a fact about a Google account, not about the household.
+
+### Home-screen widget
+
+A Glance widget shows the next three things due: the row title, and a label that is the only
+word the app is allowed to guess — *Today*, *Tomorrow*, *3 days late*, or the date. The choice of
+those four buckets is `DueBands`, pure and tested, because a widget cannot call
+`stringResource`; the widget only looks the chosen string up.
+
+There is no cache and no second copy of the truth: the widget reads the same `tasks` table the
+Timeline reads. It is refreshed after every task write (`saveTask`, `completeTask`, `snoozeTask`,
+`deleteTask` and both undos), at app start, and by the daily reminder worker — the last one
+matters even on a quiet day, because *Tomorrow* has to become *Today* without the app being
+opened. The launcher's own half-hourly tick is the backstop.
+
+Tapping the widget opens the app. There is deliberately no *Done* button on it: completing a
+task writes a service log and may carry a cost, which is a decision for a screen that offers Undo.
+
 ### Handover report
 
 Settings → *Reports → Handover report* builds a PDF for whoever takes over the home, using the

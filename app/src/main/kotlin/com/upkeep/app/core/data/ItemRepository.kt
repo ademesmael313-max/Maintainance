@@ -25,6 +25,9 @@ class ItemRepository @Inject constructor(
 
     fun observeItemCount(): Flow<Int> = itemDao.observeCount()
 
+    /** Read once, for the free-limit check at the moment a new thing is saved. */
+    suspend fun getItemCount(): Int = itemDao.count()
+
     fun observeItem(id: Long): Flow<ItemEntity?> = itemDao.observeById(id)
 
     fun observeItemWithRoom(id: Long): Flow<ItemWithRoom?> = itemDao.observeItemWithRoom(id)

@@ -5,12 +5,22 @@
         Offline first: no INTERNET permission. Phase 4 (documents, scanning, search) needed
         none of it either: the Latin text-recognition model is bundled in the APK and the ML Kit
         document scanner is a Play services module, so nothing here downloads at runtime.
-        Phase 6 (Play Billing) will add INTERNET, and only that feature will use it.
+        Phase 6 (Play Billing) added INTERNET, and only that feature uses it.
 
         POST_NOTIFICATIONS is a runtime permission: the app is fully usable when it is denied,
         and Settings offers a way to turn it on later.
     -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- The optional app lock. A normal permission: granted at install, no dialog. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!--
+        Play Billing only. The app itself never opens a socket: documents, search and text
+        recognition are all bundled or on device, and the entitlement is cached so an offline
+        launch never needs this permission to work.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".UpkeepApplication"
@@ -60,6 +70,22 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!--
+            The home-screen widget. Not exported: only the launcher's appwidget host binds to it,
+            and it holds no data of its own to leak.
+        -->
+        <receiver
+            android:name=".core.widget.NextTasksWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_next_tasks_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_tasks_widget_info" />
+        </receiver>
 
         <!-- Done and Snooze on a notification: hands the write to WorkManager. -->
         <receiver

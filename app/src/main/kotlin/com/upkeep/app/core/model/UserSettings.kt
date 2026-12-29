@@ -13,6 +13,11 @@ data class UserSettings(
     val reminderMinute: Int = 0,
     val onboardingCompleted: Boolean = false,
     /**
+     * Ask for a fingerprint or the device PIN before showing the library. Off by default: an
+     * app that locks itself without being asked is a surprise, not a feature.
+     */
+    val biometricLock: Boolean = false,
+    /**
      * Warranty alerts already shown, as "itemId:daysLeft". Notifications must arrive once:
      * the daily job checks the same threshold every day, so the marker is what stops a second
      * identical warning.

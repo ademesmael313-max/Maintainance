@@ -2,7 +2,6 @@ package com.upkeep.app
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -13,18 +12,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upkeep.app.core.design.component.UpkeepLoadingState
 import com.upkeep.app.core.design.theme.UpkeepTheme
 import com.upkeep.app.core.model.ThemeMode
+import com.upkeep.app.core.security.AppLockGate
 import com.upkeep.app.feature.onboarding.OnboardingScreen
 import com.upkeep.app.feature.onboarding.OnboardingViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 
+/**
+ * A FragmentActivity rather than a bare ComponentActivity: `BiometricPrompt` needs a
+ * FragmentManager to survive a configuration change mid-prompt. Compose does not care which one
+ * it draws into.
+ */
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     /** True while a notification's tap is waiting to be honoured by the shell. */
     private val timelineRequested = MutableStateFlow(false)
@@ -86,10 +92,12 @@ private fun UpkeepRoot(
                     OnboardingScreen(viewModel = onboardingViewModel)
                 }
 
-                else -> UpkeepApp(
-                    openTimeline = openTimeline,
-                    onTimelineOpened = onTimelineOpened,
-                )
+                else -> AppLockGate(enabled = uiState.biometricLock) {
+                    UpkeepApp(
+                        openTimeline = openTimeline,
+                        onTimelineOpened = onTimelineOpened,
+                    )
+                }
             }
         }
     }

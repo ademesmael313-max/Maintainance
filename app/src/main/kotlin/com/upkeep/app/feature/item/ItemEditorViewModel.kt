@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.upkeep.app.core.billing.EntitlementStore
 import com.upkeep.app.core.common.formatMoneyForInput
 import com.upkeep.app.core.common.parseMoneyToMinor
 import com.upkeep.app.core.data.ItemRepository
@@ -13,6 +14,7 @@ import com.upkeep.app.core.data.RoomRepository
 import com.upkeep.app.core.data.SettingsRepository
 import com.upkeep.app.core.database.entity.ItemEntity
 import com.upkeep.app.core.database.entity.RoomEntity
+import com.upkeep.app.core.model.FreeTier
 import com.upkeep.app.core.model.ItemCategory
 import com.upkeep.app.navigation.ItemEditorRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -60,6 +62,11 @@ data class ItemEditorUiState(
     val savedAsNew: Boolean = false,
     val showDeleteDialog: Boolean = false,
     val isDeleted: Boolean = false,
+    /**
+     * The free library is full. Nothing was saved and nothing was lost: the form keeps its
+     * contents, and the user can delete something or unlock.
+     */
+    val limitReached: Boolean = false,
 ) {
     /**
      * Dirty means "differs from what was loaded or last saved", so opening an editor and
@@ -75,6 +82,7 @@ class ItemEditorViewModel @Inject constructor(
     roomRepository: RoomRepository,
     settingsRepository: SettingsRepository,
     private val photoStore: PhotoStore,
+    private val entitlementStore: EntitlementStore,
 ) : ViewModel() {
 
     private val route: ItemEditorRoute = savedStateHandle.toRoute()
@@ -229,8 +237,19 @@ class ItemEditorViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isSaving = true, saveFailed = false) }
+            _uiState.update { it.copy(isSaving = true, saveFailed = false, limitReached = false) }
             try {
+                // The limit is on creating, and only on creating: an edit of an existing row
+                // never looks at the count, so a full free library can still be maintained.
+                if (state.itemId == 0L) {
+                    val isPro = entitlementStore.entitlement.first().isPro
+                    val itemCount = itemRepository.getItemCount()
+                    if (!FreeTier.allowsNewItem(isPro = isPro, itemCount = itemCount)) {
+                        _uiState.update { it.copy(isSaving = false, limitReached = true) }
+                        return@launch
+                    }
+                }
+
                 val entity = ItemEntity(
                     id = state.itemId,
                     name = name,

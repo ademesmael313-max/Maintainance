@@ -20,10 +20,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,16 +38,21 @@ import com.upkeep.app.core.model.ThemeMode
 import com.upkeep.app.core.design.component.UpkeepScreenScaffold
 import com.upkeep.app.core.design.theme.UpkeepSpacing
 import com.upkeep.app.core.notifications.rememberNotificationPermissionState
+import com.upkeep.app.core.security.canUseAppLock
 
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
     onOpenCosts: () -> Unit,
     onOpenReport: () -> Unit,
+    onOpenUnlock: () -> Unit,
+    onOpenBackup: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val notificationPermission = rememberNotificationPermissionState()
+    val lockAvailable = remember { canUseAppLock(context) }
     var showCurrencyPicker by rememberSaveable { mutableStateOf(false) }
     var showReminderPicker by rememberSaveable { mutableStateOf(false) }
 
@@ -103,6 +110,22 @@ fun SettingsScreen(
                     checked = settings.remindersEnabled,
                     enabled = true,
                     onCheckedChange = viewModel::setRemindersEnabled,
+                )
+            }
+            item {
+                SectionHeader(titleRes = R.string.settings_section_data)
+                SettingsRow(
+                    titleRes = R.string.settings_backup,
+                    supportingRes = R.string.settings_backup_supporting,
+                    onClick = onOpenBackup,
+                )
+            }
+            item {
+                SectionHeader(titleRes = R.string.settings_section_upkeep)
+                SettingsRow(
+                    titleRes = R.string.settings_unlock,
+                    supportingRes = R.string.settings_unlock_supporting,
+                    onClick = onOpenUnlock,
                 )
             }
             item {
@@ -174,6 +197,17 @@ fun SettingsScreen(
             item {
                 SectionHeader(titleRes = R.string.settings_section_privacy)
                 CaptionText(textRes = R.string.settings_privacy_supporting)
+                SettingsSwitchRow(
+                    titleRes = R.string.settings_lock,
+                    supportingRes = if (lockAvailable) {
+                        R.string.settings_lock_supporting
+                    } else {
+                        R.string.settings_lock_unavailable
+                    },
+                    checked = settings.biometricLock,
+                    enabled = lockAvailable,
+                    onCheckedChange = viewModel::setBiometricLock,
+                )
             }
         }
     }
