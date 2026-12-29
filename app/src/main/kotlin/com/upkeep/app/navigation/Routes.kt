@@ -39,6 +39,10 @@ data class DocumentEditorRoute(val documentId: Long = 0L, val itemId: Long = 0L)
 @Serializable
 data class DocumentViewerRoute(val documentId: Long)
 
+/** Backup and restore through the system file picker. */
+@Serializable
+data object BackupRoute
+
 /** The one-time unlock, with Restore. */
 @Serializable
 data object UnlockRoute

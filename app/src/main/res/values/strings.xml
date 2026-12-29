@@ -613,4 +613,34 @@
     <string name="settings_section_upkeep">Upkeep Pro</string>
     <string name="settings_unlock">Unlock</string>
     <string name="settings_unlock_supporting">One payment for unlimited things. Everything already here keeps working.</string>
+
+    <!-- Phase 6: backup and restore -->
+    <string name="backup_title">Backup and restore</string>
+    <string name="backup_intro">One file holds everything in Upkeep: rooms, things, tasks, service history, documents and the images themselves.</string>
+    <string name="backup_create">Create a backup file</string>
+    <string name="backup_restore">Restore from a file</string>
+    <string name="backup_working">Working… a large library takes a few seconds.</string>
+    <string name="backup_restore_note">Restoring adds what is in the file to what is already here. Nothing that exists now is deleted or overwritten.</string>
+    <string name="backup_not_included">The Unlock is not part of a backup: it belongs to your Google account. Use Restore purchase on the Upkeep Pro screen after reinstalling.</string>
+    <string name="backup_exported">Backup written: %1$d things, %2$d documents, %3$d images</string>
+    <string name="backup_restored">Restored: %1$d things, %2$d tasks, %3$d documents, %4$d images</string>
+    <string name="backup_rejected_not_ours">That file is not an Upkeep backup. Nothing was changed.</string>
+    <string name="backup_rejected_newer">That backup was written by a newer version of Upkeep. Update the app, then try again. Nothing was changed.</string>
+    <string name="backup_rejected_damaged">That backup is damaged or incomplete. Nothing was changed.</string>
+    <string name="backup_rejected_too_large">That file is far too large to be an Upkeep backup. Nothing was changed.</string>
+    <string name="backup_failed">The backup could not be written or read. Nothing was changed.</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_backup">Backup and restore</string>
+    <string name="settings_backup_supporting">One file with everything, including the images</string>
+
+
+    <!-- Phase 6: optional app lock -->
+    <string name="lock_title">Upkeep is locked</string>
+    <string name="lock_subtitle">Use your fingerprint or PIN</string>
+    <string name="lock_body">Your library opens after you confirm it is you. Nothing leaves the device either way.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_failed">That did not work. Try again.</string>
+    <string name="settings_lock">Lock the app</string>
+    <string name="settings_lock_supporting">Ask for your fingerprint or PIN when Upkeep opens. After 30 seconds away, it locks again.</string>
+    <string name="settings_lock_unavailable">Set a screen lock on this device first: a fingerprint, or a PIN.</string>
 </resources>

@@ -46,6 +46,10 @@ interface ServiceLogDao {
     @Query("SELECT photo_path FROM service_logs WHERE photo_path IS NOT NULL")
     suspend fun getAllPhotoPaths(): List<String>
 
+    /** Every completion, for a backup. */
+    @Query("SELECT * FROM service_logs ORDER BY date_done")
+    suspend fun getAll(): List<ServiceLogEntity>
+
     @Insert
     suspend fun insert(log: ServiceLogEntity): Long
 

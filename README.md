@@ -83,6 +83,32 @@ footnote rather than added as zero.
 log regardless of currency — the exact addition the phase forbids. It now sums through the same
 ledger and shows one line per currency.
 
+### Backup and restore
+
+One ZIP holds everything: rooms, things, tasks, service history, documents, and the images
+themselves. `backup.json` plus a `media/` folder; both directions go through the system file
+picker, so there is no storage permission and the app only ever touches the file the user chose.
+
+Two properties are worth the code they cost:
+
+- **Nothing is written until everything is verified.** The ZIP is read into memory and
+  `BackupValidator` — pure and tested — checks the envelope name, the version (a newer file is
+  refused rather than half-read), every media reference, every parent reference, the shape of
+  every media key (no `..`, no absolute paths), and that every required date parses. Only then
+  does a single row or file change, which is what "a damaged ZIP is rejected without touching
+  existing data" means in practice.
+- **A restore adds, it never removes.** Rooms are matched by name and reused; everything else is
+  inserted under fresh ids with its relationships remapped. Reinstalling gives an empty library,
+  so the result is exactly the backup; restoring on top of a full one gives a copy, which is
+  recoverable, rather than a merge that deleted something.
+
+Media is written before the row transaction, so a failure there leaves orphans for the existing
+sweep to delete rather than rows pointing at files that never arrived. The search index needs no
+special case: its triggers fire on insert like any other write.
+
+The purchase is deliberately **not** in the backup. A ZIP is a data file that anyone can edit; a
+licence is a fact about a Google account, and the unlock screen's Restore is how it comes back.
+
 ### The one-time unlock
 
 One non-consumable Play Billing product (`upkeep_pro_unlock`) removes the free limit of 12 things.
