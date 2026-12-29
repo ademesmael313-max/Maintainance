@@ -83,6 +83,21 @@ footnote rather than added as zero.
 log regardless of currency — the exact addition the phase forbids. It now sums through the same
 ledger and shows one line per currency.
 
+### Handover report
+
+Settings → *Reports → Handover report* builds a PDF for whoever takes over the home, using the
+platform's own `PdfDocument` — no library, no web view, A4 at 72 dpi, three text styles and a
+line wrapper. Five switches choose what goes in (serial numbers, recurring upkeep, spending,
+document counts, technician contacts); the composer never invents a value, so an item with no
+serial simply has no serial line rather than "unknown".
+
+The split is deliberate: `HandoverComposer` decides every line and is pure JVM code with tests,
+while `HandoverPdf` only decides where the lines break and when a page runs out. Money in the
+report is formatted in the root locale, because a report written on one phone is read on another.
+
+The PDF is written to `files/reports/` and shared through a `FileProvider` grant for that one
+file; generating a new report deletes the previous one, so the folder cannot grow.
+
 ### Weekend batch
 
 Reached from the Timeline's calendar action. Everything due in the next seven days — overdue

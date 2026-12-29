@@ -559,4 +559,22 @@
         <item quantity="one">%1$d job</item>
         <item quantity="other">%1$d jobs</item>
     </plurals>
+
+    <!-- Phase 6: handover report -->
+    <string name="report_title">Handover report</string>
+    <string name="report_intro">A PDF for whoever takes over the home: what is here, what it costs, what is due.</string>
+    <string name="report_include_serials">Serial numbers</string>
+    <string name="report_include_tasks">Recurring upkeep</string>
+    <string name="report_include_money">What has been spent</string>
+    <string name="report_include_documents">Document counts</string>
+    <string name="report_include_contacts">Technician contacts</string>
+    <string name="report_build">Create the PDF</string>
+    <string name="report_building">Writing the report…</string>
+    <string name="report_failed">The report could not be written. Nothing was changed.</string>
+    <string name="report_chooser">Share the report</string>
+    <string name="report_nothing">There is nothing to report yet. Add a thing first.</string>
+    <string name="report_summary">%1$d things · %2$d rooms · %3$d documents</string>
+    <string name="settings_section_reports">Reports</string>
+    <string name="settings_report">Handover report</string>
+    <string name="settings_report_supporting">A PDF summary you can send to a new owner or a technician</string>
 </resources>

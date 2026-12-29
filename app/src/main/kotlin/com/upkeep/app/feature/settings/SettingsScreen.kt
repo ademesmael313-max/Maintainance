@@ -41,6 +41,7 @@ import com.upkeep.app.core.notifications.rememberNotificationPermissionState
 fun SettingsScreen(
     onBack: () -> Unit,
     onOpenCosts: () -> Unit,
+    onOpenReport: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -102,6 +103,14 @@ fun SettingsScreen(
                     checked = settings.remindersEnabled,
                     enabled = true,
                     onCheckedChange = viewModel::setRemindersEnabled,
+                )
+            }
+            item {
+                SectionHeader(titleRes = R.string.settings_section_reports)
+                SettingsRow(
+                    titleRes = R.string.settings_report,
+                    supportingRes = R.string.settings_report_supporting,
+                    onClick = onOpenReport,
                 )
             }
             item {

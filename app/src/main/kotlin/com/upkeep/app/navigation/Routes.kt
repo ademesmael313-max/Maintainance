@@ -39,6 +39,10 @@ data class DocumentEditorRoute(val documentId: Long = 0L, val itemId: Long = 0L)
 @Serializable
 data class DocumentViewerRoute(val documentId: Long)
 
+/** Choose what goes into the PDF handover report. */
+@Serializable
+data object ReportRoute
+
 /** The next seven days of work, with one combined parts list. */
 @Serializable
 data object BatchRoute

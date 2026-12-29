@@ -45,6 +45,9 @@ class TaskRepository @Inject constructor(
 
     fun observeTasksForItem(itemId: Long): Flow<List<TaskEntity>> = taskDao.observeForItem(itemId)
 
+    /** Every task, for reports that describe the whole household. */
+    fun observeAllTasks(): Flow<List<TaskEntity>> = taskDao.observeAll()
+
     fun observeTask(taskId: Long): Flow<TaskEntity?> = taskDao.observeById(taskId)
 
     fun observeLogsForItem(itemId: Long): Flow<List<ServiceLogEntity>> =
