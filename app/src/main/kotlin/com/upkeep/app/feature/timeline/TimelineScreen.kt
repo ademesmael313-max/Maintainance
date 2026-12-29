@@ -91,6 +91,7 @@ fun TimelineScreen(
     onOpenSettings: () -> Unit,
     onAddTask: () -> Unit,
     onOpenTask: (Long) -> Unit,
+    onOpenBatch: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TimelineViewModel = hiltViewModel(),
 ) {
@@ -177,6 +178,14 @@ fun TimelineScreen(
         title = stringResource(R.string.destination_timeline),
         onOpenSettings = onOpenSettings,
         modifier = modifier,
+        actions = {
+            IconButton(onClick = onOpenBatch) {
+                Icon(
+                    imageVector = UpkeepIcons.Calendar,
+                    contentDescription = stringResource(R.string.cd_batch),
+                )
+            }
+        },
     ) { innerPadding ->
         val contentModifier = Modifier.padding(innerPadding)
 

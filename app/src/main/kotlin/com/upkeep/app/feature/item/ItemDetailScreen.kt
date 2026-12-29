@@ -259,10 +259,13 @@ private fun ItemDetailBody(
 
         UpkeepSectionCard(title = stringResource(R.string.item_detail_total_spent)) {
             Text(
-                text = if (content.totalSpentMinor > 0L) {
-                    formatMoney(content.totalSpentMinor, content.currencyCode)
-                } else {
+                text = if (content.spent.isEmpty()) {
                     stringResource(R.string.item_detail_total_none)
+                } else {
+                    // One line per currency: two currencies are never added together.
+                    content.spent.joinToString(separator = "\n") { total ->
+                        formatMoney(total.amountMinor, total.currencyCode)
+                    }
                 },
                 style = MaterialTheme.typography.headlineMedium,
             )

@@ -71,6 +71,28 @@ existing items keep working and simply show no contact. The field is free text, 
 0911 234 567" is a legitimate answer; `ContactTarget` decides what the app can do with it — dial
 it (7+ digits), mail it (has an `@` and a domain) or copy it — and that decision is a unit test.
 
+### Cost view
+
+Reached from Settings → *Money → Costs*. Two lists, by year and by thing, and every amount on
+them is per currency, because that is the only way they are added up: `CostLedger` keeps one
+running total per currency code and never merges two, since an offline app has no exchange rate
+to merge them with. A completion with no cost, or with no currency recorded, is counted in a
+footnote rather than added as zero.
+
+**This also fixed a real bug**: the item screen's "total spent" was `SUM(cost_minor)` over every
+log regardless of currency — the exact addition the phase forbids. It now sums through the same
+ledger and shows one line per currency.
+
+### Weekend batch
+
+Reached from the Timeline's calendar action. Everything due in the next seven days — overdue
+work included, because leaving it out produces a plan that ignores the thing that has been
+waiting three weeks — grouped by the thing it belongs to, with **one combined parts list** and a
+per-currency estimate. `BatchPlanner` is pure Kotlin and unit-tested for the window, the
+grouping order and the case-insensitive de-duplication of parts ("XWF filter" and "xwf FILTER"
+are one trip to the shop, not two). The list can be shared as text, built from the same plan the
+screen draws.
+
 ## What Phase 5 adds
 
 Motion, and nothing else. No feature is added, no query changes, no screen gains or loses a

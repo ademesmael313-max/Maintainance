@@ -39,6 +39,14 @@ data class DocumentEditorRoute(val documentId: Long = 0L, val itemId: Long = 0L)
 @Serializable
 data class DocumentViewerRoute(val documentId: Long)
 
+/** The next seven days of work, with one combined parts list. */
+@Serializable
+data object BatchRoute
+
+/** What upkeep has cost, by year and by thing. */
+@Serializable
+data object CostsRoute
+
 /** One appliance and everything a technician would ask for. */
 @Serializable
 data class BreakModeRoute(val itemId: Long)

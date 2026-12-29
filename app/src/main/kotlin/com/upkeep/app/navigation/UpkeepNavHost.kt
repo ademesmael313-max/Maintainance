@@ -15,7 +15,9 @@ import androidx.navigation.compose.composable
 import com.upkeep.app.core.design.motion.ProvideMotionScopes
 import com.upkeep.app.core.design.theme.LocalReduceMotion
 import com.upkeep.app.core.design.theme.UpkeepMotion
+import com.upkeep.app.feature.batch.BatchScreen
 import com.upkeep.app.feature.breakmode.BreakModeScreen
+import com.upkeep.app.feature.costs.CostScreen
 import com.upkeep.app.feature.document.DocumentEditorScreen
 import com.upkeep.app.feature.document.DocumentViewerScreen
 import com.upkeep.app.feature.home.HomeScreen
@@ -101,6 +103,7 @@ fun UpkeepNavHost(
                         onOpenSettings = openSettings,
                         onAddTask = { navController.navigate(TaskEditorRoute()) },
                         onOpenTask = { taskId -> navController.navigate(TaskEditorRoute(taskId)) },
+                        onOpenBatch = { navController.navigate(BatchRoute) },
                     )
                 }
             }
@@ -129,7 +132,10 @@ fun UpkeepNavHost(
             composable<SettingsRoute> {
                 val animatedScope = this
                 ProvideMotionScopes(this@SharedTransitionLayout, animatedScope) {
-                    SettingsScreen(onBack = back)
+                    SettingsScreen(
+                        onBack = back,
+                        onOpenCosts = { navController.navigate(CostsRoute) },
+                    )
                 }
             }
             composable<ItemDetailRoute> {
@@ -153,6 +159,24 @@ fun UpkeepNavHost(
                         onOpenBreakMode = { itemId ->
                             navController.navigate(BreakModeRoute(itemId = itemId))
                         },
+                    )
+                }
+            }
+            composable<BatchRoute> {
+                val animatedScope = this
+                ProvideMotionScopes(this@SharedTransitionLayout, animatedScope) {
+                    BatchScreen(
+                        onBack = back,
+                        onOpenItem = { itemId -> navController.navigate(ItemDetailRoute(itemId)) },
+                    )
+                }
+            }
+            composable<CostsRoute> {
+                val animatedScope = this
+                ProvideMotionScopes(this@SharedTransitionLayout, animatedScope) {
+                    CostScreen(
+                        onBack = back,
+                        onOpenItem = { itemId -> navController.navigate(ItemDetailRoute(itemId)) },
                     )
                 }
             }

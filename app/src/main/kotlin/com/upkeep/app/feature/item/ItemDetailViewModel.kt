@@ -15,6 +15,7 @@ import com.upkeep.app.core.database.dao.DocumentWithItem
 import com.upkeep.app.core.database.entity.ItemEntity
 import com.upkeep.app.core.database.entity.ServiceLogEntity
 import com.upkeep.app.core.database.entity.TaskEntity
+import com.upkeep.app.core.model.cost.CurrencyTotal
 import com.upkeep.app.feature.completion.CompletionDraft
 import com.upkeep.app.navigation.ItemDetailRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,7 +39,7 @@ data class ItemDetailContent(
     val tasks: List<TaskEntity>,
     val logs: List<ServiceLogEntity>,
     val documents: List<DocumentWithItem>,
-    val totalSpentMinor: Long,
+    val spent: List<CurrencyTotal>,
     val currencyCode: String,
 )
 
@@ -111,7 +112,7 @@ class ItemDetailViewModel @Inject constructor(
                     tasks = rows.tasks,
                     logs = rows.logs,
                     documents = rows.documents,
-                    totalSpentMinor = totalSpent,
+                    spent = totalSpent,
                     currencyCode = itemWithRoom.item.currencyCode ?: settings.currencyCode,
                 ),
             )

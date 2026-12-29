@@ -17,4 +17,6 @@ data class TimelineTask(
     val intervalUnit: IntervalUnit,
     val estimatedCostMinor: Long? = null,
     val currencyCode: String? = null,
+    /** Free text such as "XWF filter": what the job needs bought. */
+    val partSize: String? = null,
 )
