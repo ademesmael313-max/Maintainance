@@ -30,7 +30,7 @@ import com.upkeep.app.core.database.entity.TaskEntity
         ServiceLogEntity::class,
         DocumentEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

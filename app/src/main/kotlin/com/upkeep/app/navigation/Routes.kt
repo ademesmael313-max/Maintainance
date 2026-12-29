@@ -39,6 +39,10 @@ data class DocumentEditorRoute(val documentId: Long = 0L, val itemId: Long = 0L)
 @Serializable
 data class DocumentViewerRoute(val documentId: Long)
 
+/** One appliance and everything a technician would ask for. */
+@Serializable
+data class BreakModeRoute(val itemId: Long)
+
 /** Search across items, tasks and documents. */
 @Serializable
 data object SearchRoute

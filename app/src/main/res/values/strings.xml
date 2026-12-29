@@ -482,4 +482,41 @@
     <string name="item_documents_title">Documents</string>
     <string name="item_documents_empty">No receipts or manuals yet.</string>
     <string name="item_documents_add">Attach a document</string>
+
+    <!-- Phase 6: break mode -->
+    <string name="item_field_technician">Technician contact</string>
+    <string name="item_field_technician_hint">Name, number or email — shown in break mode</string>
+    <string name="break_mode_title">Break mode</string>
+    <string name="break_mode_open">Something\'s wrong</string>
+    <string name="break_mode_open_hint">Warranty, serial, receipt and who to call</string>
+    <string name="break_warranty_covered">Covered until %1$s</string>
+    <string name="break_warranty_expired">Ran out on %1$s</string>
+    <string name="break_warranty_unknown">No warranty recorded</string>
+    <string name="break_warranty_days">%1$d days left</string>
+    <string name="break_warranty_days_overdue">%1$d days past the end</string>
+    <string name="break_serial_missing">No serial number recorded</string>
+    <string name="break_receipts_title">Proof of purchase</string>
+    <string name="break_receipts_empty">No receipt attached yet. It is worth one tap now rather than a search later.</string>
+    <string name="break_receipts_add">Add a receipt</string>
+    <string name="break_last_service_title">Last service</string>
+    <string name="break_last_service_none">Nothing recorded yet</string>
+    <string name="break_last_service_by">Done by %1$s</string>
+    <string name="break_contact_title">Who to call</string>
+    <string name="break_contact_missing">No contact saved. Add one on the item and it will be here.</string>
+    <string name="break_contact_call">Call</string>
+    <string name="break_contact_email">Email</string>
+    <string name="break_contact_copy">Copy</string>
+    <string name="break_contact_edit">Add contact</string>
+    <string name="break_contact_copied">Contact copied</string>
+    <string name="break_share">Share details</string>
+    <string name="break_share_chooser">Share with…</string>
+    <string name="break_share_heading">%1$s — details</string>
+    <string name="break_share_warranty">Warranty: %1$s</string>
+    <string name="break_share_serial">Serial: %1$s</string>
+    <string name="break_share_last_service">Last service: %1$s</string>
+    <string name="break_share_contact">Contact: %1$s</string>
+    <string name="break_share_notes">Notes: %1$s</string>
+    <string name="break_no_handler">This device has nothing that can open that.</string>
+    <string name="cd_break_receipt">Receipt for %1$s</string>
+    <string name="cd_break_photo">Photo of %1$s</string>
 </resources>

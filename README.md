@@ -3,8 +3,8 @@
 A calm, offline-first Android app for home maintenance and warranties. Add something you own
 in under 30 seconds, and Upkeep tells you what needs attention and proves what you own.
 
-**Status: Phase 5 (transitions and polish) on branch
-`arena/f6d865e7-maintainance`.** Every receipt, warranty and manual now has somewhere to live:
+**Status: Phase 6 (unique features and release readiness) on branch
+`arena/f6d865e7-maintainance`, in progress — Phase 5 is complete and open as its own PR.** Every receipt, warranty and manual now has somewhere to live:
 attach it from the ML Kit document scanner, the photo picker or the file picker, let on-device
 text recognition suggest the store, date and total, and find it again by typing any word printed
 on it. The Timeline from Phase 3 still opens the app. Motion and monetisation follow in later
@@ -49,6 +49,27 @@ one to watch: `text-recognition 16.0.0` (bundled Latin model) and
 me the first error; I will fix it before Phase 5.
 
 ---
+
+## What Phase 6 adds
+
+Arriving one feature at a time, each committed separately so a build failure has one obvious
+suspect.
+
+### Break mode
+
+The screen you open when something has just stopped working, reached from the item screen where
+a worried person will look — directly under the warranty, labelled as the problem rather than as
+a feature. It shows warranty status and days left, the serial number, the receipt thumbnails,
+the last service and who to call, and one button that hands the lot to a message.
+
+Nothing in it is a new record: it is a second view of rows the app already had, which is why it
+cannot disagree with the item screen. Two writes exist, both as links — add a receipt, edit the
+contact.
+
+**Schema version 4** adds `items.technician_contact` (`MIGRATION_3_4`): nullable and additive, so
+existing items keep working and simply show no contact. The field is free text, because "Ahmed,
+0911 234 567" is a legitimate answer; `ContactTarget` decides what the app can do with it — dial
+it (7+ digits), mail it (has an `@` and a domain) or copy it — and that decision is a unit test.
 
 ## What Phase 5 adds
 
@@ -503,4 +524,4 @@ ML Kit and Play Billing are deliberately absent; each arrives with the phase tha
 | 3 | Timeline: month strip, grouping, swipe to complete/snooze, daily WorkManager reminders, deep links |
 | 4 | Documents, ML Kit scanning + on-device OCR, vault grid with filters, global search, orphan-file sweep ← this branch |
 | 5 | Motion: shared-element item hero, container transforms, completion choreography, parallax headers, predictive back ← this branch |
-| 6 | Break mode, home health score, warranty radar, weekend batch, cost view, PDF handover, Glance widget, Play Billing unlock, biometric lock, ZIP backup/restore, tested migrations |
+| 6 | Break mode, weekend batch, cost view, PDF handover, Glance widget, Play Billing unlock, ZIP backup/restore, biometric lock ← this branch |

@@ -95,6 +95,7 @@ fun ItemDetailScreen(
     onEditTask: (Long) -> Unit,
     onOpenDocument: (Long) -> Unit,
     onAddDocument: (Long) -> Unit,
+    onOpenBreakMode: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ItemDetailViewModel = hiltViewModel(),
 ) {
@@ -187,6 +188,7 @@ fun ItemDetailScreen(
                 onCompleteTask = viewModel::requestComplete,
                 onOpenDocument = onOpenDocument,
                 onAddDocument = { onAddDocument(state.content.item.id) },
+                onOpenBreakMode = { onOpenBreakMode(state.content.item.id) },
                 modifier = contentModifier,
             )
         }
@@ -224,6 +226,7 @@ private fun ItemDetailBody(
     onCompleteTask: (TaskEntity) -> Unit,
     onOpenDocument: (Long) -> Unit,
     onAddDocument: () -> Unit,
+    onOpenBreakMode: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val item = content.item
@@ -251,6 +254,8 @@ private fun ItemDetailBody(
         }
 
         WarrantyCard(item = item)
+
+        BreakModeCard(onClick = onOpenBreakMode)
 
         UpkeepSectionCard(title = stringResource(R.string.item_detail_total_spent)) {
             Text(
@@ -405,6 +410,53 @@ private fun ItemDetailBody(
  * scroll stops. That is also why scrolling does not touch layout: the page moves, the frame does
  * not, and there is nothing to relayout per frame.
  */
+/**
+ * The way into break mode, where a worried person will find it: directly under the warranty,
+ * phrased as the problem rather than as a feature.
+ */
+@Composable
+private fun BreakModeCard(onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(UpkeepSpacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(UpkeepSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = UpkeepIcons.Alert,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(UpkeepSpacing.xs),
+            ) {
+                Text(
+                    text = stringResource(R.string.break_mode_open),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(R.string.break_mode_open_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = UpkeepIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 @Composable
 private fun ItemHero(item: ItemEntity, scroll: ScrollState) {
     val reduceMotion = LocalReduceMotion.current

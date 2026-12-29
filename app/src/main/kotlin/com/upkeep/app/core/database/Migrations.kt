@@ -44,5 +44,17 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/**
+ * Version 4 adds the one thing break mode needs that the app never asked for: who to call.
+ *
+ * Nullable and additive, so every existing item keeps working and simply shows no contact —
+ * which is the honest state for "we never recorded it", not an error to fix.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("ALTER TABLE items ADD COLUMN technician_contact TEXT")
+    }
+}
+
 /** Every migration, oldest first. Applied by [DatabaseModule]. */
-val UpkeepMigrations: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+val UpkeepMigrations: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)

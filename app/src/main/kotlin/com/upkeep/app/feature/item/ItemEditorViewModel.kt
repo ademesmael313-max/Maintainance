@@ -38,6 +38,7 @@ data class ItemForm(
     val price: String = "",
     val warrantyEndDate: LocalDate? = null,
     val notes: String = "",
+    val technicianContact: String = "",
     val photoPath: String? = null,
 )
 
@@ -125,6 +126,7 @@ class ItemEditorViewModel @Inject constructor(
                     }.orEmpty(),
                     warrantyEndDate = item.warrantyEndDate,
                     notes = item.notes.orEmpty(),
+                    technicianContact = item.technicianContact.orEmpty(),
                     photoPath = item.photoPath,
                 )
             } else {
@@ -154,6 +156,9 @@ class ItemEditorViewModel @Inject constructor(
     fun updateSerial(value: String) = updateForm { it.copy(serial = value) }
 
     fun updateNotes(value: String) = updateForm { it.copy(notes = value) }
+
+    fun updateTechnicianContact(value: String) =
+        updateForm { it.copy(technicianContact = value) }
 
     fun updatePrice(value: String) =
         updateForm({ it.copy(price = value) }, resetPriceError = true)
@@ -242,6 +247,7 @@ class ItemEditorViewModel @Inject constructor(
                     warrantyEndDate = warrantyEnd,
                     photoPath = form.photoPath,
                     notes = form.notes.trim().ifBlank { null },
+                    technicianContact = form.technicianContact.trim().ifBlank { null },
                 )
                 val id = itemRepository.saveItem(entity)
 

@@ -53,4 +53,11 @@ data class ItemEntity(
     @ColumnInfo(name = "photo_path")
     val photoPath: String? = null,
     val notes: String? = null,
+    /**
+     * Who to call when this thing breaks: a name, a number, an email, whatever the user would
+     * otherwise have to look up at exactly the wrong moment. Free text on purpose — a phone
+     * number is not the only answer.
+     */
+    @ColumnInfo(name = "technician_contact")
+    val technicianContact: String? = null,
 )

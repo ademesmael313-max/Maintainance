@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import com.upkeep.app.core.design.motion.ProvideMotionScopes
 import com.upkeep.app.core.design.theme.LocalReduceMotion
 import com.upkeep.app.core.design.theme.UpkeepMotion
+import com.upkeep.app.feature.breakmode.BreakModeScreen
 import com.upkeep.app.feature.document.DocumentEditorScreen
 import com.upkeep.app.feature.document.DocumentViewerScreen
 import com.upkeep.app.feature.home.HomeScreen
@@ -149,6 +150,24 @@ fun UpkeepNavHost(
                         onAddDocument = { itemId ->
                             navController.navigate(DocumentEditorRoute(itemId = itemId))
                         },
+                        onOpenBreakMode = { itemId ->
+                            navController.navigate(BreakModeRoute(itemId = itemId))
+                        },
+                    )
+                }
+            }
+            composable<BreakModeRoute> {
+                val animatedScope = this
+                ProvideMotionScopes(this@SharedTransitionLayout, animatedScope) {
+                    BreakModeScreen(
+                        onBack = back,
+                        onEditItem = { itemId ->
+                            navController.navigate(ItemEditorRoute(itemId = itemId))
+                        },
+                        onAddDocument = { itemId ->
+                            navController.navigate(DocumentEditorRoute(itemId = itemId))
+                        },
+                        onOpenDocument = openDocument,
                     )
                 }
             }
