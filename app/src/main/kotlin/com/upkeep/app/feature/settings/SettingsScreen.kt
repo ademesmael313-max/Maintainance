@@ -1,0 +1,235 @@
+package com.upkeep.app.feature.settings
+
+import android.os.Build
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.upkeep.app.R
+import com.upkeep.app.core.util.currencyLabel
+import com.upkeep.app.core.util.formatTimeOfDay
+import com.upkeep.app.data.settings.ThemeMode
+import com.upkeep.app.ui.component.UpkeepScreenScaffold
+import com.upkeep.app.ui.theme.UpkeepSpacing
+
+@Composable
+fun SettingsScreen(
+    onBack: () -> Unit,
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    var showCurrencyPicker by rememberSaveable { mutableStateOf(false) }
+    var showReminderPicker by rememberSaveable { mutableStateOf(false) }
+
+    UpkeepScreenScaffold(
+        title = stringResource(R.string.settings_title),
+        onBack = onBack,
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            contentPadding = PaddingValues(
+                start = UpkeepSpacing.lg,
+                top = UpkeepSpacing.sm,
+                end = UpkeepSpacing.lg,
+                bottom = UpkeepSpacing.xxl,
+            ),
+        ) {
+            item {
+                SectionHeader(titleRes = R.string.settings_section_appearance)
+                ThemeSelector(
+                    selected = settings.themeMode,
+                    onSelect = viewModel::setThemeMode,
+                )
+            }
+            item {
+                SettingsSwitchRow(
+                    titleRes = R.string.settings_dynamic_color,
+                    supportingRes = R.string.settings_dynamic_color_supporting,
+                    checked = settings.dynamicColor,
+                    enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+                    onCheckedChange = viewModel::setDynamicColor,
+                )
+            }
+            item {
+                SectionHeader(titleRes = R.string.settings_section_region)
+                SettingsRow(
+                    titleRes = R.string.settings_currency,
+                    value = currencyLabel(settings.currencyCode),
+                    supportingRes = R.string.settings_currency_supporting,
+                    onClick = { showCurrencyPicker = true },
+                )
+            }
+            item {
+                SectionHeader(titleRes = R.string.settings_section_reminders)
+                SettingsRow(
+                    titleRes = R.string.settings_reminder_time,
+                    value = formatTimeOfDay(settings.reminderHour, settings.reminderMinute),
+                    supportingRes = R.string.settings_reminder_time_supporting,
+                    onClick = { showReminderPicker = true },
+                )
+                CaptionText(textRes = R.string.settings_reminder_inactive)
+            }
+            item {
+                SectionHeader(titleRes = R.string.settings_section_privacy)
+                CaptionText(textRes = R.string.settings_privacy_supporting)
+            }
+        }
+    }
+
+    if (showCurrencyPicker) {
+        CurrencyPickerDialog(
+            currentCode = settings.currencyCode,
+            onDismiss = { showCurrencyPicker = false },
+            onConfirm = { code ->
+                viewModel.setCurrencyCode(code)
+                showCurrencyPicker = false
+            },
+        )
+    }
+
+    if (showReminderPicker) {
+        ReminderTimeDialog(
+            hour = settings.reminderHour,
+            minute = settings.reminderMinute,
+            onDismiss = { showReminderPicker = false },
+            onConfirm = { hour, minute ->
+                viewModel.setReminderTime(hour, minute)
+                showReminderPicker = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun SectionHeader(@StringRes titleRes: Int) {
+    Text(
+        text = stringResource(titleRes),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = UpkeepSpacing.lg, bottom = UpkeepSpacing.sm),
+    )
+}
+
+@Composable
+private fun ThemeSelector(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(UpkeepSpacing.sm),
+    ) {
+        ThemeMode.entries.forEach { mode ->
+            FilterChip(
+                selected = selected == mode,
+                onClick = { onSelect(mode) },
+                label = { Text(text = stringResource(mode.labelRes())) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@StringRes
+private fun ThemeMode.labelRes(): Int = when (this) {
+    ThemeMode.SYSTEM -> R.string.settings_theme_system
+    ThemeMode.LIGHT -> R.string.settings_theme_light
+    ThemeMode.DARK -> R.string.settings_theme_dark
+}
+
+@Composable
+private fun SettingsRow(
+    @StringRes titleRes: Int,
+    value: String,
+    @StringRes supportingRes: Int,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = UpkeepSpacing.touchTarget)
+            .padding(vertical = UpkeepSpacing.md, horizontal = UpkeepSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = stringResource(titleRes), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = stringResource(supportingRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = UpkeepSpacing.md),
+        )
+    }
+}
+
+@Composable
+private fun SettingsSwitchRow(
+    @StringRes titleRes: Int,
+    @StringRes supportingRes: Int,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = UpkeepSpacing.touchTarget)
+            .padding(vertical = UpkeepSpacing.md, horizontal = UpkeepSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = stringResource(titleRes), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = stringResource(supportingRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            modifier = Modifier.padding(start = UpkeepSpacing.md),
+        )
+    }
+}
+
+@Composable
+private fun CaptionText(@StringRes textRes: Int) {
+    Text(
+        text = stringResource(textRes),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = UpkeepSpacing.xs, vertical = UpkeepSpacing.xs),
+    )
+}

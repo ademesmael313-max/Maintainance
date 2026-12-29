@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Upkeep</string>
+
+    <!-- Bottom navigation / rail -->
+    <string name="destination_timeline">Timeline</string>
+    <string name="destination_home">Home</string>
+    <string name="destination_vault">Vault</string>
+
+    <!-- Actions -->
+    <string name="action_add_item">Add item</string>
+    <string name="action_add_task">Add task</string>
+    <string name="action_scan_receipt">Scan receipt</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_skip">Skip for now</string>
+    <string name="action_done">Done</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_back">Go back</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_open_quick_actions">Open quick actions</string>
+    <string name="cd_close_quick_actions">Close quick actions</string>
+    <string name="cd_decrease">Decrease</string>
+    <string name="cd_increase">Increase</string>
+
+    <!-- Feedback -->
+    <string name="snackbar_coming_soon">%1$s arrives in the next build phase</string>
+    <string name="loading">Loading</string>
+
+    <plurals name="item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+
+    <plurals name="items_tracked">
+        <item quantity="one">%1$d item in %2$d room</item>
+        <item quantity="other">%1$d items in %2$d rooms</item>
+    </plurals>
+
+    <!-- Timeline -->
+    <string name="timeline_empty_title">Nothing scheduled yet</string>
+    <string name="timeline_empty_message">Add reminders to the things you own and they show up here, most urgent first.</string>
+
+    <!-- Home -->
+    <string name="home_empty_title">Your home is a blank canvas</string>
+    <string name="home_empty_message">Add something you own, like a fridge, a boiler or a smoke alarm, and Upkeep will remember its upkeep.</string>
+
+    <!-- Vault -->
+    <string name="vault_empty_title">The vault is empty</string>
+    <string name="vault_empty_message">Receipts, warranties and manuals you scan will live here, searchable by any word printed on them.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">What do you own?</string>
+    <string name="onboarding_message">Pick a few things. Upkeep suggests a reminder for each one, and you can change everything later.</string>
+    <string name="onboarding_selected">%1$d selected</string>
+
+    <string name="template_fridge">Refrigerator</string>
+    <string name="template_fridge_detail">Water filter every 6 months · Kitchen</string>
+    <string name="template_air_conditioner">Air conditioner</string>
+    <string name="template_air_conditioner_detail">Filter clean every 3 months · Living room</string>
+    <string name="template_water_filter">Water filter</string>
+    <string name="template_water_filter_detail">Cartridge every 3 months · Kitchen</string>
+    <string name="template_smoke_alarm">Smoke alarm</string>
+    <string name="template_smoke_alarm_detail">Test every 6 months · Hallway</string>
+    <string name="template_washing_machine">Washing machine</string>
+    <string name="template_washing_machine_detail">Drum clean every 12 months · Laundry</string>
+    <string name="template_dishwasher">Dishwasher</string>
+    <string name="template_dishwasher_detail">Filter clean every 3 months · Kitchen</string>
+    <string name="template_water_heater">Water heater</string>
+    <string name="template_water_heater_detail">Tank flush every 12 months · Bathroom</string>
+    <string name="template_car">Car</string>
+    <string name="template_car_detail">Service every 6 months · Garage</string>
+
+    <!-- Rooms -->
+    <string name="room_kitchen">Kitchen</string>
+    <string name="room_living_room">Living room</string>
+    <string name="room_bedroom">Bedroom</string>
+    <string name="room_bathroom">Bathroom</string>
+    <string name="room_laundry">Laundry</string>
+    <string name="room_garage">Garage</string>
+    <string name="room_hallway">Hallway</string>
+    <string name="room_outdoor">Outdoor</string>
+    <string name="room_other">Other</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_region">Region</string>
+    <string name="settings_section_reminders">Reminders</string>
+    <string name="settings_section_privacy">Privacy and data</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_dynamic_color">Use wallpaper colours</string>
+    <string name="settings_dynamic_color_supporting">Match your home screen palette on Android 12 and later.</string>
+    <string name="settings_currency">Currency</string>
+    <string name="settings_currency_supporting">Used for prices, costs and receipts.</string>
+    <string name="settings_reminder_time">Daily reminder time</string>
+    <string name="settings_reminder_time_supporting">One gentle nudge a day when something is due.</string>
+    <string name="settings_reminder_inactive">Reminders switch on in phase 3 of this build.</string>
+    <string name="settings_privacy_supporting">App lock, encrypted backup and the one-time unlock arrive in phase 6.</string>
+    <string name="settings_choose_currency">Choose a currency</string>
+    <string name="settings_choose_reminder_time">Choose a reminder time</string>
+    <string name="settings_hour">Hour</string>
+    <string name="settings_minutes">Minutes</string>
+
+</resources>

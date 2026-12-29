@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- A calm house with a check mark inside: proof of upkeep. -->
+    <path
+        android:fillColor="#FFFFDEA6"
+        android:pathData="M54,30 L78,50 L73,50 L73,76 L35,76 L35,50 L30,50 Z" />
+    <path
+        android:fillColor="#FF7D5700"
+        android:pathData="M46,60.5 L51,65.5 L63.5,53 L66.5,56 L51,71.5 L43,63.5 Z" />
+</vector>
