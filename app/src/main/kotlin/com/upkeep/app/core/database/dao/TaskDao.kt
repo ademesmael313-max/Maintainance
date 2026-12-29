@@ -48,6 +48,10 @@ interface TaskDao {
     @Query("DELETE FROM tasks WHERE item_id = :itemId")
     suspend fun deleteForItem(itemId: Long)
 
+    /** The soonest few tasks, for the home-screen widget. Includes overdue work by definition. */
+    @Query("SELECT * FROM tasks ORDER BY next_due_date ASC, title COLLATE NOCASE ASC LIMIT :limit")
+    suspend fun getNext(limit: Int): List<TaskEntity>
+
     @Query("SELECT COUNT(*) FROM tasks")
     fun observeCount(): Flow<Int>
 

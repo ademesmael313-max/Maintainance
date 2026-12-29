@@ -61,6 +61,22 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!--
+            The home-screen widget. Not exported: only the launcher's appwidget host binds to it,
+            and it holds no data of its own to leak.
+        -->
+        <receiver
+            android:name=".core.widget.NextTasksWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_next_tasks_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_tasks_widget_info" />
+        </receiver>
+
         <!-- Done and Snooze on a notification: hands the write to WorkManager. -->
         <receiver
             android:name=".core.notifications.ReminderActionReceiver"

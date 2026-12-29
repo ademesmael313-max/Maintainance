@@ -577,4 +577,16 @@
     <string name="settings_section_reports">Reports</string>
     <string name="settings_report">Handover report</string>
     <string name="settings_report_supporting">A PDF summary you can send to a new owner or a technician</string>
+
+    <!-- Phase 6: home-screen widget -->
+    <string name="widget_next_tasks_label">Upkeep — next up</string>
+    <string name="widget_next_tasks_description">The next three things due</string>
+    <string name="widget_title">Next up</string>
+    <string name="widget_empty">Nothing due. Add upkeep in Upkeep.</string>
+    <string name="widget_due_today">Today</string>
+    <string name="widget_due_tomorrow">Tomorrow</string>
+    <plurals name="widget_days_late">
+        <item quantity="one">%1$d day late</item>
+        <item quantity="other">%1$d days late</item>
+    </plurals>
 </resources>

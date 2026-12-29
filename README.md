@@ -83,6 +83,22 @@ footnote rather than added as zero.
 log regardless of currency — the exact addition the phase forbids. It now sums through the same
 ledger and shows one line per currency.
 
+### Home-screen widget
+
+A Glance widget shows the next three things due: the row title, and a label that is the only
+word the app is allowed to guess — *Today*, *Tomorrow*, *3 days late*, or the date. The choice of
+those four buckets is `DueBands`, pure and tested, because a widget cannot call
+`stringResource`; the widget only looks the chosen string up.
+
+There is no cache and no second copy of the truth: the widget reads the same `tasks` table the
+Timeline reads. It is refreshed after every task write (`saveTask`, `completeTask`, `snoozeTask`,
+`deleteTask` and both undos), at app start, and by the daily reminder worker — the last one
+matters even on a quiet day, because *Tomorrow* has to become *Today* without the app being
+opened. The launcher's own half-hourly tick is the backstop.
+
+Tapping the widget opens the app. There is deliberately no *Done* button on it: completing a
+task writes a service log and may carry a cost, which is a decision for a screen that offers Undo.
+
 ### Handover report
 
 Settings → *Reports → Handover report* builds a PDF for whoever takes over the home, using the

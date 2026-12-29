@@ -15,6 +15,7 @@ work = "2.9.1"
 mlkitTextRecognition = "16.0.0"
 mlkitDocumentScanner = "16.0.0-beta1"
 composeBom = "2024.12.01"
+glance = "1.1.1"
 material3Adaptive = "1.0.0"
 coreKtx = "1.15.0"
 lifecycle = "2.8.7"
@@ -41,6 +42,11 @@ androidx-compose-animation = { module = "androidx.compose.animation:animation" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-compose-material3-adaptive-navigation-suite = { module = "androidx.compose.material3:material3-adaptive-navigation-suite" }
 androidx-compose-material3-adaptive-core = { module = "androidx.compose.material3.adaptive:adaptive", version.ref = "material3Adaptive" }
+
+# Home-screen widget: Compose for the launcher, without a Compose runtime of its own.
+# It brings its own compose-runtime and datastore versions, which the BOM left alone.
+androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
+androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
