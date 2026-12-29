@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,7 +21,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarDuration
@@ -34,6 +32,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upkeep.app.R
 import com.upkeep.app.core.common.formatDate
 import com.upkeep.app.core.design.component.LocalSnackbarHostState
+import com.upkeep.app.core.design.component.ProgressRing
 import com.upkeep.app.core.design.component.UpkeepEmptyState
 import com.upkeep.app.core.design.component.UpkeepErrorState
 import com.upkeep.app.core.design.component.UpkeepLoadingState
@@ -64,6 +65,8 @@ import com.upkeep.app.core.design.component.UpkeepScreenScaffold
 import com.upkeep.app.core.design.component.dueDateLabel
 import com.upkeep.app.core.design.component.intervalSummary
 import com.upkeep.app.core.design.icon.UpkeepIcons
+import com.upkeep.app.core.design.theme.LocalReduceMotion
+import com.upkeep.app.core.design.theme.UpkeepMotion
 import com.upkeep.app.core.design.theme.UpkeepSpacing
 import com.upkeep.app.core.model.timeline.HealthScore
 import com.upkeep.app.core.model.timeline.SnoozeOption
@@ -154,6 +157,22 @@ fun TimelineScreen(
         derivedStateOf { monthAtItem(sections, listState.firstVisibleItemIndex) }
     }
 
+    // The strip compresses as the list moves under it: the first ~240 dp of scroll squeezes it
+    // out of the way, then it stays compressed while the user reads. It is a graphics-layer
+    // scale, so nothing is re-measured on the way — which is what keeps a long scroll at frame
+    // rate instead of relayouting the list every frame.
+    val reduceMotion = LocalReduceMotion.current
+    val rawCompression by remember(listState) {
+        derivedStateOf {
+            (listState.firstVisibleItemIndex * 100 + listState.firstVisibleItemScrollOffset) / 300f
+        }
+    }
+    val compression by animateFloatAsState(
+        targetValue = if (reduceMotion) 0f else rawCompression.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = UpkeepMotion.DurationQuick),
+        label = "monthStripCompression",
+    )
+
     UpkeepScreenScaffold(
         title = stringResource(R.string.destination_timeline),
         onOpenSettings = onOpenSettings,
@@ -199,6 +218,7 @@ fun TimelineScreen(
                 MonthStrip(
                     months = uiState.months,
                     selected = selectedMonth,
+                    compression = compression,
                     onSelect = { month ->
                         indexForMonth(sections, month)?.let { index ->
                             scope.launch { listState.animateScrollToItem(index) }
@@ -273,6 +293,9 @@ private fun TimelineList(
                 SwipeableTaskRow(
                     task = task,
                     today = today,
+                    // Rows animate to their new place instead of jumping: completing one task
+                    // closes the gap it left, and a row that moves group slides there.
+                    modifier = Modifier.animateItem(),
                     onCompleteNow = { onCompleteNow(task) },
                     onComplete = { onComplete(task) },
                     onSnooze = { onSnooze(task) },
@@ -324,6 +347,7 @@ private fun SectionHeader(section: TimelineSection) {
 private fun SwipeableTaskRow(
     task: TimelineTask,
     today: LocalDate,
+    modifier: Modifier = Modifier,
     onCompleteNow: () -> Unit,
     onComplete: () -> Unit,
     onSnooze: () -> Unit,
@@ -346,6 +370,7 @@ private fun SwipeableTaskRow(
     )
 
     SwipeToDismissBox(
+        modifier = modifier,
         state = dismissState,
         backgroundContent = {
             SwipeBackground(
@@ -541,26 +566,34 @@ private fun HealthCard(health: HealthScore, modifier: Modifier = Modifier) {
                             style = MaterialTheme.typography.displaySmall,
                         )
                     }
-                    Text(
-                        text = if (health.overdueTasks == 0) {
-                            stringResource(R.string.timeline_health_on_time)
-                        } else {
-                            stringResource(
-                                R.string.timeline_health_overdue,
-                                health.overdueTasks,
-                                health.activeTasks,
+                    // The ring is the same number as the text, drawn as a share: finishing a
+                    // task moves it, and the move is the feedback.
+                    ProgressRing(
+                        progress = (health.percent ?: 0) / 100f,
+                        size = 64.dp,
+                        strokeWidth = 7.dp,
+                        content = {
+                            Icon(
+                                imageVector = UpkeepIcons.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp),
                             )
                         },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                LinearProgressIndicator(
-                    progress = { (health.percent ?: 0) / 100f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp)
-                        .clip(MaterialTheme.shapes.small),
+                Text(
+                    text = if (health.overdueTasks == 0) {
+                        stringResource(R.string.timeline_health_on_time)
+                    } else {
+                        stringResource(
+                            R.string.timeline_health_overdue,
+                            health.overdueTasks,
+                            health.activeTasks,
+                        )
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

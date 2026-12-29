@@ -1,6 +1,5 @@
 package com.upkeep.app.core.model.timeline
 
-import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

@@ -3,12 +3,14 @@
 A calm, offline-first Android app for home maintenance and warranties. Add something you own
 in under 30 seconds, and Upkeep tells you what needs attention and proves what you own.
 
-**Status: Phase 4 (the vault, scanning and search) on branch
-`arena/48ba2437-maintainance`.** Every receipt, warranty and manual now has somewhere to live:
+**Status: Phase 5 (transitions and polish) on branch
+`arena/f6d865e7-maintainance`.** Every receipt, warranty and manual now has somewhere to live:
 attach it from the ML Kit document scanner, the photo picker or the file picker, let on-device
 text recognition suggest the store, date and total, and find it again by typing any word printed
 on it. The Timeline from Phase 3 still opens the app. Motion and monetisation follow in later
 phases (see the roadmap at the bottom).
+Nothing about how the app behaves changed in Phase 5: every transition below is an explanation
+of a change that had already happened.
 
 ---
 
@@ -45,6 +47,62 @@ Phase 4 adds two libraries and a database migration on top of that, so the first
 one to watch: `text-recognition 16.0.0` (bundled Latin model) and
 `play-services-mlkit-document-scanner 16.0.0-beta1`. Run `./gradlew :app:assembleDebug` and send
 me the first error; I will fix it before Phase 5.
+
+---
+
+## What Phase 5 adds
+
+Motion, and nothing else. No feature is added, no query changes, no screen gains or loses a
+button — the rules from Phase 4 (and the checks that protect them) still hold.
+
+**Shared elements, wired once.** `SharedTransitionLayout` wraps the navigation graph and hands
+each destination its two scopes through composition locals (`core/design/motion/SharedMotion.kt`),
+so a screen asks for `Modifier.sharedItemPhoto("item-photo-$id")` or
+`Modifier.sharedItemBounds("item-card-$id")` and nothing else knows motion exists. The item photo
+flies from the home row into the detail hero; the card around it grows with it. Screens opened
+outside the graph (previews) get the modifier back unchanged, so there is exactly one code path.
+
+**The action button becomes a sheet.** One animated value drives the sheet's scale, its alpha and
+the button's 45° turn, and the scale origin is the button's own corner, so it reads as one object
+changing shape rather than three animations starting together. Because it is a spring towards a
+target, tapping again mid-open reverses it from wherever it had reached.
+
+**Completion is choreographed, not announced.** Tapping *Mark done* fires one haptic, the tick
+draws itself along its own path (measured with `PathMeasure`, so it looks like a pen), and the
+sheet closes 220 ms later. The row then animates to its new place (`Modifier.animateItem()`) so
+the list closes its gap instead of jumping, and the health ring fills to the new share. The write
+happens exactly once and is not delayed by any of it — with movement reduced the delay is zero.
+
+**Detail hero parallax.** The hero is a fixed, clipped 220 dp frame with the photo 280 dp inside
+it: the page moves, the frame does not, and the photo travels at most 28 dp inside 30 dp of
+slack, so no edge can be revealed at any scroll position. Nothing is re-measured per frame, which
+is what keeps a 500-item library scrolling at frame rate.
+
+**The month strip compresses.** The first ~300 dp of scroll squeezes it towards its start corner
+on a graphics layer — a scale, not a layout change — so the list gains room without a re-measure.
+
+**Predictive back follows the finger.** `PredictiveBackHandler` drives the detail and viewer
+screens: the screen shrinks to 94% and rounds its corners in proportion to the progress, and if
+the gesture is abandoned the value settles back with a 160 ms tween instead of snapping. A
+committed gesture leaves from wherever the finger was, so there is no jump to 1.0 first.
+
+**Reduced motion is a first-class path, not a fallback.** `LocalReduceMotion` already reads the
+system animator scale; every new animation consults it. With it on, shared elements stand down,
+destinations cross-fade instead of sliding, the tick and the ring appear finished, the strip
+stays still and predictive back returns 0 — the same information, no travel.
+
+### Phase 5 acceptance checks
+
+| Check | How it is met |
+| --- | --- |
+| Interrupting or reversing a transition causes no jump or blank frame | every animation is a spring or tween towards a target, so a reversal continues from the current value; the shared-element modifiers return a plain `Modifier` when the host is absent, so there is never a frame with nothing to draw |
+| Scrolling stays smooth with 500 items | thumbnails are 512 px through Coil, rows animate placement only, the hero parallax and strip compression are graphics-layer transforms with no per-frame layout |
+| TalkBack order and focus stay correct | no animation introduces or reorders focusables: the tick overlay and the FAB sheet are drawn inside existing containers, and the completion sheet keeps the form in place under the tick |
+
+### Phase 5 dependency
+
+`androidx.compose.animation:animation` is now an explicit dependency (it was already on the
+classpath through `foundation`). No new permission, no schema change, nothing to migrate.
 
 ---
 
@@ -444,5 +502,5 @@ ML Kit and Play Billing are deliberately absent; each arrives with the phase tha
 | 2 | Items, rooms, tasks and recurrence: editors, recurrence engine with tests, room management, completed item screen |
 | 3 | Timeline: month strip, grouping, swipe to complete/snooze, daily WorkManager reminders, deep links |
 | 4 | Documents, ML Kit scanning + on-device OCR, vault grid with filters, global search, orphan-file sweep ← this branch |
-| 5 | Motion: shared-element item hero, container transforms, completion choreography, parallax headers, predictive back |
+| 5 | Motion: shared-element item hero, container transforms, completion choreography, parallax headers, predictive back ← this branch |
 | 6 | Break mode, home health score, warranty radar, weekend batch, cost view, PDF handover, Glance widget, Play Billing unlock, biometric lock, ZIP backup/restore, tested migrations |

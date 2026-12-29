@@ -1,14 +1,18 @@
 package com.upkeep.app.feature.item
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,8 +33,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -48,6 +58,7 @@ import com.upkeep.app.core.common.formatDate
 import com.upkeep.app.core.database.entity.ServiceLogEntity
 import com.upkeep.app.core.database.entity.TaskEntity
 import com.upkeep.app.core.design.component.PhotoImage
+import com.upkeep.app.core.design.component.ProgressRing
 import com.upkeep.app.core.design.component.UpkeepConfirmDialog
 import com.upkeep.app.core.design.component.UpkeepEmptyState
 import com.upkeep.app.core.design.component.UpkeepErrorState
@@ -59,10 +70,17 @@ import com.upkeep.app.core.design.component.dueDateLabel
 import com.upkeep.app.core.design.component.intervalSummary
 import com.upkeep.app.core.design.component.labelRes
 import com.upkeep.app.core.design.icon.UpkeepIcons
+import com.upkeep.app.core.design.motion.predictiveBackEffect
+import com.upkeep.app.core.design.motion.rememberPredictiveBackProgress
+import com.upkeep.app.core.design.motion.sharedItemBounds
+import com.upkeep.app.core.design.motion.sharedItemPhoto
+import com.upkeep.app.core.design.theme.LocalReduceMotion
 import com.upkeep.app.core.design.theme.UpkeepSpacing
 import com.upkeep.app.core.model.formatMoney
+import com.upkeep.app.core.model.warranty.WarrantyLapse
 import com.upkeep.app.feature.completion.CompletionSheet
 import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.flow.collect
 
 /**
@@ -86,6 +104,10 @@ fun ItemDetailScreen(
     val context = LocalContext.current
     val snackbarHostState = LocalSnackbarHostState.current
     val undoLabel = stringResource(R.string.action_undo)
+
+    // Back that follows the finger. Reduced motion returns 0 and the screen stays still;
+    // ordinary back still arrives through the same callback.
+    val backProgress = rememberPredictiveBackProgress(enabled = true, onBack = onBack)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -125,6 +147,7 @@ fun ItemDetailScreen(
         title = (uiState as? ItemDetailUiState.Content)?.content?.item?.name
             ?: stringResource(R.string.item_detail_title),
         onBack = onBack,
+        modifier = modifier.predictiveBackEffect(backProgress),
         actions = {
             val content = (uiState as? ItemDetailUiState.Content)?.content
             if (content != null) {
@@ -142,7 +165,6 @@ fun ItemDetailScreen(
                 }
             }
         },
-        modifier = modifier,
     ) { innerPadding ->
         val contentModifier = Modifier.padding(innerPadding)
 
@@ -205,23 +227,16 @@ private fun ItemDetailBody(
     modifier: Modifier = Modifier,
 ) {
     val item = content.item
+    val scroll = rememberScrollState()
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(horizontal = UpkeepSpacing.lg, vertical = UpkeepSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(UpkeepSpacing.lg),
     ) {
-        PhotoImage(
-            path = item.photoPath,
-            contentDescription = stringResource(R.string.cd_item_photo, item.name),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 160.dp, max = 260.dp),
-            shape = MaterialTheme.shapes.large,
-            iconSize = 48.dp,
-        )
+        ItemHero(item = item, scroll = scroll)
 
         Column(verticalArrangement = Arrangement.spacedBy(UpkeepSpacing.xs)) {
             Text(text = item.name, style = MaterialTheme.typography.headlineSmall)
@@ -235,7 +250,7 @@ private fun ItemDetailBody(
             )
         }
 
-        WarrantyCard(endDate = item.warrantyEndDate)
+        WarrantyCard(item = item)
 
         UpkeepSectionCard(title = stringResource(R.string.item_detail_total_spent)) {
             Text(
@@ -307,11 +322,39 @@ private fun ItemDetailBody(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
+                // A scan that lands while this screen is open falls into the stack once. Keyed
+                // on the newest id, so re-reading the list cannot replay the drop.
+                val newestId = content.documents.firstOrNull()?.document?.id
+                val reduceMotion = LocalReduceMotion.current
+                val drop = remember(newestId) { Animatable(0f) }
+                var previousTopId by rememberSaveable { mutableStateOf(0L) }
+                LaunchedEffect(newestId) {
+                    val previous = previousTopId
+                    previousTopId = newestId ?: 0L
+                    if (!reduceMotion && previous != 0L && newestId != null && newestId != previous) {
+                        drop.snapTo(-28f)
+                        drop.animateTo(
+                            targetValue = 0f,
+                            animationSpec = spring(
+                                dampingRatio = 0.55f,
+                                stiffness = Spring.StiffnessLow,
+                            ),
+                        )
+                    }
+                }
+
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(UpkeepSpacing.md)) {
                     items(items = content.documents, key = { row -> row.document.id }) { row ->
+                        val isNewest = row.document.id == newestId
                         DocumentThumb(
                             document = row,
                             onClick = { onOpenDocument(row.document.id) },
+                            modifier = Modifier
+                                // Adds and removes close the gap instead of jumping.
+                                .animateItem()
+                                .graphicsLayer {
+                                    if (isNewest) translationY = drop.value.dp.toPx()
+                                },
                         )
                     }
                 }
@@ -353,9 +396,57 @@ private fun ItemDetailBody(
     }
 }
 
+/**
+ * The detail hero: a fixed, clipped frame with the photo oversized inside it.
+ *
+ * Parallax is a translation of the photo *inside* its frame, never a change to the frame itself.
+ * The photo is 280 dp tall in a 220 dp window, which leaves 30 dp of slack on each side — more
+ * than the 28 dp the parallax can travel — so no edge can ever be revealed no matter where the
+ * scroll stops. That is also why scrolling does not touch layout: the page moves, the frame does
+ * not, and there is nothing to relayout per frame.
+ */
 @Composable
-private fun WarrantyCard(endDate: LocalDate?) {
+private fun ItemHero(item: ItemEntity, scroll: ScrollState) {
+    val reduceMotion = LocalReduceMotion.current
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(220.dp)
+            .sharedItemBounds(key = "item-card-${item.id}")
+            .clip(MaterialTheme.shapes.large),
+    ) {
+        PhotoImage(
+            path = item.photoPath,
+            contentDescription = stringResource(R.string.cd_item_photo, item.name),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(280.dp)
+                .align(Alignment.Center)
+                .graphicsLayer {
+                    if (!reduceMotion) {
+                        translationY = (scroll.value * 0.12f).coerceIn(0f, 28f)
+                        val zoom = 1f + (scroll.value.toFloat() / 2400f).coerceIn(0f, 0.08f)
+                        scaleX = zoom
+                        scaleY = zoom
+                    }
+                }
+                .sharedItemPhoto(key = "item-photo-${item.id}"),
+            shape = MaterialTheme.shapes.large,
+            iconSize = 48.dp,
+        )
+    }
+}
+
+@Composable
+private fun WarrantyCard(item: ItemEntity) {
+    val endDate = item.warrantyEndDate
     val ended = endDate != null && daysUntil(endDate) < 0
+    val remaining = WarrantyLapse.remainingFraction(
+        purchased = item.purchaseDate,
+        ends = endDate,
+        today = LocalDate.now(),
+    )
 
     Card(
         colors = CardDefaults.cardColors(
@@ -373,11 +464,34 @@ private fun WarrantyCard(endDate: LocalDate?) {
             horizontalArrangement = Arrangement.spacedBy(UpkeepSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = UpkeepIcons.Shield,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
+            // Fills once, the first time the screen is opened: the warranty's own story in one
+            // 900 ms move, then a truthful gauge that only moves when the number does.
+            // A warranty with no dates gets the plain shield instead of an empty ring, because
+            // an empty ring means "ran out" and that would be a lie.
+            if (remaining == null) {
+                Icon(
+                    imageVector = UpkeepIcons.Shield,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            } else {
+                ProgressRing(
+                    progress = remaining,
+                    animateOneTime = true,
+                    size = 56.dp,
+                    strokeWidth = 5.dp,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    trackColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.2f),
+                    content = {
+                        Icon(
+                            imageVector = UpkeepIcons.Shield,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    },
+                )
+            }
             Column(verticalArrangement = Arrangement.spacedBy(UpkeepSpacing.xs)) {
                 Text(
                     text = stringResource(R.string.item_detail_warranty_title),
@@ -550,6 +664,7 @@ private fun DetailRow(labelRes: Int, value: String?) {
 private fun DocumentThumb(
     document: com.upkeep.app.core.database.dao.DocumentWithItem,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val row = document.document
     val title = row.storeName?.takeIf { name -> name.isNotBlank() }
@@ -561,7 +676,7 @@ private fun DocumentThumb(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
-        modifier = Modifier.width(132.dp),
+        modifier = modifier.width(132.dp),
     ) {
         Column {
             Box(

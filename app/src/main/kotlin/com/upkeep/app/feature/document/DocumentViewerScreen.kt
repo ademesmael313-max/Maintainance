@@ -47,6 +47,8 @@ import coil.request.ImageRequest
 import com.upkeep.app.R
 import com.upkeep.app.core.common.formatDate
 import com.upkeep.app.core.design.component.LocalSnackbarHostState
+import com.upkeep.app.core.design.motion.predictiveBackEffect
+import com.upkeep.app.core.design.motion.rememberPredictiveBackProgress
 import com.upkeep.app.core.design.component.UpkeepConfirmDialog
 import com.upkeep.app.core.design.component.UpkeepErrorState
 import com.upkeep.app.core.design.component.UpkeepLoadingState
@@ -82,6 +84,11 @@ fun DocumentViewerScreen(
         }
     }
 
+    // The viewer is the screen a back gesture is most likely to interrupt, so it is the one
+    // that follows the finger: it shrinks and rounds while the gesture is live, settles back if
+    // the gesture is abandoned, and leaves from wherever it was if it commits.
+    val backProgress = rememberPredictiveBackProgress(enabled = true, onBack = onBack)
+
     val document = uiState.document
     val title = document?.storeName?.takeIf { it.isNotBlank() }
         ?: document?.let { viewer -> stringResource(viewer.type.labelRes()) }
@@ -90,7 +97,7 @@ fun DocumentViewerScreen(
     UpkeepScreenScaffold(
         title = title,
         onBack = onBack,
-        modifier = modifier,
+        modifier = modifier.predictiveBackEffect(backProgress),
         actions = {
             if (document != null) {
                 IconButton(onClick = viewModel::showRecognizedText) {
