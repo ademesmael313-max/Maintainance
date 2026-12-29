@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup (API 30 and below). Phase 6 replaces this with an explicit, user-driven ZIP. -->
+<full-backup-content>
+    <exclude domain="file" path="documents/" />
+    <exclude domain="file" path="photos/" />
+</full-backup-content>
