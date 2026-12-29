@@ -19,6 +19,7 @@ import com.upkeep.app.feature.batch.BatchScreen
 import com.upkeep.app.feature.breakmode.BreakModeScreen
 import com.upkeep.app.feature.costs.CostScreen
 import com.upkeep.app.feature.report.ReportScreen
+import com.upkeep.app.feature.unlock.UnlockScreen
 import com.upkeep.app.feature.document.DocumentEditorScreen
 import com.upkeep.app.feature.document.DocumentViewerScreen
 import com.upkeep.app.feature.home.HomeScreen
@@ -137,6 +138,7 @@ fun UpkeepNavHost(
                         onBack = back,
                         onOpenCosts = { navController.navigate(CostsRoute) },
                         onOpenReport = { navController.navigate(ReportRoute) },
+                        onOpenUnlock = { navController.navigate(UnlockRoute) },
                     )
                 }
             }
@@ -162,6 +164,12 @@ fun UpkeepNavHost(
                             navController.navigate(BreakModeRoute(itemId = itemId))
                         },
                     )
+                }
+            }
+            composable<UnlockRoute> {
+                val animatedScope = this
+                ProvideMotionScopes(this@SharedTransitionLayout, animatedScope) {
+                    UnlockScreen(onBack = back)
                 }
             }
             composable<ReportRoute> {

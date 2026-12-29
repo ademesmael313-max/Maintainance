@@ -83,6 +83,27 @@ footnote rather than added as zero.
 log regardless of currency — the exact addition the phase forbids. It now sums through the same
 ledger and shows one line per currency.
 
+### The one-time unlock
+
+One non-consumable Play Billing product (`upkeep_pro_unlock`) removes the free limit of 12 things.
+No server, no subscription, no account of our own.
+
+The rules the implementation exists to get right:
+
+- **Pending is not purchased.** A purchase in `PENDING` (cash at a shop, a slow bank) writes a
+  pending flag and grants nothing; Play's later callback is the only thing that unlocks.
+- **Acknowledge or be refunded.** Play refunds anything unacknowledged after three days, so every
+  `PURCHASED` purchase is acknowledged — including ones found by Restore.
+- **Restore means ask Play.** The entitlement is cached in its own DataStore file so the unlocked
+  app works offline and after a cold start; Restore queries the account again and can only grant,
+  never revoke. A dropped connection changes nothing.
+- **The limit is on creating, and only on creating.** Editing, completing, deleting, exporting and
+  restoring are never gated, and a restore never counts against the limit — a limit that hides
+  the user's own data would be a data-loss bug with a price tag.
+
+The entitlement lives apart from user settings and apart from anything a backup ZIP carries: a
+purchase is a fact about a Google account, not about the household.
+
 ### Home-screen widget
 
 A Glance widget shows the next three things due: the row title, and a label that is the only

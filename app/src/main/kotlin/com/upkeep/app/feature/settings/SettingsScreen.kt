@@ -42,6 +42,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenCosts: () -> Unit,
     onOpenReport: () -> Unit,
+    onOpenUnlock: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -103,6 +104,14 @@ fun SettingsScreen(
                     checked = settings.remindersEnabled,
                     enabled = true,
                     onCheckedChange = viewModel::setRemindersEnabled,
+                )
+            }
+            item {
+                SectionHeader(titleRes = R.string.settings_section_upkeep)
+                SettingsRow(
+                    titleRes = R.string.settings_unlock,
+                    supportingRes = R.string.settings_unlock_supporting,
+                    onClick = onOpenUnlock,
                 )
             }
             item {

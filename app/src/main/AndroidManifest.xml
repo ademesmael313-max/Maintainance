@@ -5,12 +5,19 @@
         Offline first: no INTERNET permission. Phase 4 (documents, scanning, search) needed
         none of it either: the Latin text-recognition model is bundled in the APK and the ML Kit
         document scanner is a Play services module, so nothing here downloads at runtime.
-        Phase 6 (Play Billing) will add INTERNET, and only that feature will use it.
+        Phase 6 (Play Billing) added INTERNET, and only that feature uses it.
 
         POST_NOTIFICATIONS is a runtime permission: the app is fully usable when it is denied,
         and Settings offers a way to turn it on later.
     -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+        Play Billing only. The app itself never opens a socket: documents, search and text
+        recognition are all bundled or on device, and the entitlement is cached so an offline
+        launch never needs this permission to work.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".UpkeepApplication"

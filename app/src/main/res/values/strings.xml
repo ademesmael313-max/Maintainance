@@ -589,4 +589,28 @@
         <item quantity="one">%1$d day late</item>
         <item quantity="other">%1$d days late</item>
     </plurals>
+
+    <!-- Phase 6: one-time unlock -->
+    <string name="unlock_title">Upkeep Pro</string>
+    <string name="unlock_headline_free">Free version</string>
+    <string name="unlock_headline_pro">Unlocked</string>
+    <string name="unlock_usage">%1$d of %2$d things used. Everything already here keeps working, always.</string>
+    <string name="unlock_body_pro">Unlimited things, and the same private, offline app. Thank you.</string>
+    <string name="unlock_pending">Google Play has your payment and is confirming it. This can take a few minutes; nothing else is needed.</string>
+    <string name="unlock_connecting">Connecting to Google Play…</string>
+    <string name="unlock_no_play">Google Play is not available on this device, so the unlock cannot be bought here.</string>
+    <string name="unlock_no_product">The unlock is not available for this account yet.</string>
+    <string name="unlock_disconnected">The connection to Google Play dropped. Reopen this screen to try again.</string>
+    <string name="unlock_buy">Unlock for %1$s</string>
+    <string name="unlock_buy_generic">Unlock everything</string>
+    <string name="unlock_restore">Restore purchase</string>
+    <string name="unlock_footnote">One payment, kept by your Google account. Reinstalling and using Restore is enough; the unlock also works offline once it is on this device.</string>
+    <string name="unlock_unlocked">Upkeep is unlocked. Thank you.</string>
+    <string name="unlock_restored">Purchase restored</string>
+    <string name="unlock_nothing_to_restore">No purchase found for this account</string>
+    <string name="unlock_failed">Google Play could not complete that. Nothing was charged.</string>
+    <string name="limit_reached">The free version holds 12 things. Unlock for unlimited, or remove one you no longer need.</string>
+    <string name="settings_section_upkeep">Upkeep Pro</string>
+    <string name="settings_unlock">Unlock</string>
+    <string name="settings_unlock_supporting">One payment for unlimited things. Everything already here keeps working.</string>
 </resources>
