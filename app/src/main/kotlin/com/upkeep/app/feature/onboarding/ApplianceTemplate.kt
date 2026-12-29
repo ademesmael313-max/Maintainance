@@ -2,8 +2,8 @@ package com.upkeep.app.feature.onboarding
 
 import androidx.annotation.StringRes
 import com.upkeep.app.R
-import com.upkeep.app.data.local.entity.ItemCategory
-import com.upkeep.app.data.local.entity.RoomIcon
+import com.upkeep.app.core.model.ItemCategory
+import com.upkeep.app.core.model.RoomIcon
 
 /**
  * A starter appliance offered during onboarding. Names and room names live in string

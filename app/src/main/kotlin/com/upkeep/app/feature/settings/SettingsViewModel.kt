@@ -2,9 +2,9 @@ package com.upkeep.app.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.upkeep.app.data.settings.SettingsRepository
-import com.upkeep.app.data.settings.ThemeMode
-import com.upkeep.app.data.settings.UserSettings
+import com.upkeep.app.core.data.SettingsRepository
+import com.upkeep.app.core.model.ThemeMode
+import com.upkeep.app.core.model.UserSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted

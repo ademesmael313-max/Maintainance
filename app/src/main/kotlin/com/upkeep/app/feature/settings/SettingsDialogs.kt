@@ -33,10 +33,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.upkeep.app.R
-import com.upkeep.app.core.util.CommonCurrencyCodes
-import com.upkeep.app.core.util.currencyLabel
-import com.upkeep.app.core.util.formatTimeOfDay
-import com.upkeep.app.ui.theme.UpkeepSpacing
+import com.upkeep.app.core.common.CommonCurrencyCodes
+import com.upkeep.app.core.common.currencyLabel
+import com.upkeep.app.core.common.formatTimeOfDay
+import com.upkeep.app.core.design.theme.UpkeepSpacing
 import java.util.Locale
 
 @Composable

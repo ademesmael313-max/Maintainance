@@ -2,12 +2,12 @@ package com.upkeep.app.feature.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.upkeep.app.data.local.entity.ItemCategory
-import com.upkeep.app.data.local.entity.ItemEntity
-import com.upkeep.app.data.local.entity.RoomIcon
-import com.upkeep.app.data.repository.ItemRepository
-import com.upkeep.app.data.repository.RoomRepository
-import com.upkeep.app.data.settings.SettingsRepository
+import com.upkeep.app.core.model.ItemCategory
+import com.upkeep.app.core.database.entity.ItemEntity
+import com.upkeep.app.core.model.RoomIcon
+import com.upkeep.app.core.data.ItemRepository
+import com.upkeep.app.core.data.RoomRepository
+import com.upkeep.app.core.data.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException

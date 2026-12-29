@@ -34,7 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upkeep.app.R
-import com.upkeep.app.ui.theme.UpkeepSpacing
+import com.upkeep.app.core.design.theme.UpkeepSpacing
 
 @Composable
 fun OnboardingScreen(
@@ -186,7 +186,7 @@ private fun OnboardingActions(
             enabled = selectedCount > 0 && !isSaving,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(UpkeepSpacing.touchTarget),
+                .heightIn(min = 56.dp),
         ) {
             Text(text = stringResource(R.string.action_continue))
         }

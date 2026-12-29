@@ -15,6 +15,7 @@
     <string name="action_continue">Continue</string>
     <string name="action_skip">Skip for now</string>
     <string name="action_done">Done</string>
+    <string name="action_retry">Try again</string>
     <string name="action_cancel">Cancel</string>
 
     <!-- Content descriptions -->
@@ -23,10 +24,11 @@
     <string name="cd_open_quick_actions">Open quick actions</string>
     <string name="cd_close_quick_actions">Close quick actions</string>
     <string name="cd_decrease">Decrease</string>
+    <string name="cd_no_photo">No photo</string>
+    <string name="cd_item_photo">Photo of %1$s</string>
     <string name="cd_increase">Increase</string>
 
     <!-- Feedback -->
-    <string name="snackbar_coming_soon">%1$s arrives in the next build phase</string>
     <string name="loading">Loading</string>
 
     <plurals name="item_count">
@@ -39,12 +41,50 @@
         <item quantity="other">%1$d items in %2$d rooms</item>
     </plurals>
 
+    <!-- Errors -->
+    <string name="error_title">Something went wrong</string>
+    <string name="error_message">Upkeep could not read your data. Nothing you entered was lost.</string>
+
+    <!-- Placeholders for the quick actions -->
+    <string name="placeholder_title">Not built yet</string>
+    <string name="placeholder_scan_body">The document scanner, cropping and on-device text recognition arrive in phase 4. The route, the entry point and the back behaviour are already in place.</string>
+    <string name="placeholder_add_item_body">The item editor, with only a name required and smart defaults per category, arrives in phase 2.</string>
+    <string name="placeholder_add_task_body">The task editor, with intervals, reminder lead time and part sizes, arrives in phase 2.</string>
+
+    <!-- Item categories -->
+    <string name="category_refrigerator">Refrigerator</string>
+    <string name="category_air_conditioner">Air conditioner</string>
+    <string name="category_water_filter">Water filter</string>
+    <string name="category_smoke_alarm">Smoke alarm</string>
+    <string name="category_car">Car</string>
+    <string name="category_washing_machine">Washing machine</string>
+    <string name="category_dishwasher">Dishwasher</string>
+    <string name="category_water_heater">Water heater</string>
+    <string name="category_oven">Oven</string>
+    <string name="category_hvac">Heating and cooling</string>
+    <string name="category_other">Other</string>
+
+    <!-- Item detail -->
+    <string name="item_detail_title">Item</string>
+    <string name="item_detail_not_found_title">This item is gone</string>
+    <string name="item_detail_not_found_message">It was deleted, or the link is out of date.</string>
+    <string name="item_detail_next_title">The rest of this screen arrives in phase 2</string>
+    <string name="item_detail_next_message">Warranty countdown, upcoming tasks, service history, documents and total spent.</string>
+    <string name="item_label_brand">Brand</string>
+    <string name="item_label_model">Model</string>
+    <string name="item_label_serial">Serial number</string>
+    <string name="item_label_purchased">Purchased</string>
+    <string name="item_label_price">Price</string>
+    <string name="item_label_warranty">Warranty ends</string>
+
     <!-- Timeline -->
     <string name="timeline_empty_title">Nothing scheduled yet</string>
     <string name="timeline_empty_message">Add reminders to the things you own and they show up here, most urgent first.</string>
 
     <!-- Home -->
     <string name="home_empty_title">Your home is a blank canvas</string>
+    <string name="home_rooms_title">Rooms</string>
+    <string name="home_things_title">Your things</string>
     <string name="home_empty_message">Add something you own, like a fridge, a boiler or a smoke alarm, and Upkeep will remember its upkeep.</string>
 
     <!-- Vault -->
