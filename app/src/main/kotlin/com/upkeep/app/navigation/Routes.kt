@@ -31,11 +31,14 @@ data class ItemEditorRoute(val itemId: Long = 0L, val roomId: Long = 0L)
 @Serializable
 data class TaskEditorRoute(val taskId: Long = 0L, val itemId: Long = 0L)
 
-/** The one quick action still waiting for its phase: the document scanner. */
+/** Add a document (documentId 0) or edit one; [itemId] preselects the thing it belongs to. */
 @Serializable
-data class PlaceholderRoute(val kind: PlaceholderKind)
+data class DocumentEditorRoute(val documentId: Long = 0L, val itemId: Long = 0L)
 
+/** One document, full screen and zoomable. */
 @Serializable
-enum class PlaceholderKind {
-    SCAN_RECEIPT,
-}
+data class DocumentViewerRoute(val documentId: Long)
+
+/** Search across items, tasks and documents. */
+@Serializable
+data object SearchRoute

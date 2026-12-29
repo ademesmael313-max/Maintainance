@@ -46,8 +46,6 @@
     <string name="error_message">Upkeep could not read your data. Nothing you entered was lost.</string>
 
     <!-- Placeholders for the quick actions -->
-    <string name="placeholder_title">Not built yet</string>
-    <string name="placeholder_scan_body">The document scanner, cropping and on-device text recognition arrive in phase 4. The route, the entry point and the back behaviour are already in place.</string>
 
     <!-- Item categories -->
     <string name="category_refrigerator">Refrigerator</string>
@@ -384,4 +382,104 @@
     <string name="template_water_heater_task">Flush the tank</string>
     <string name="template_car_task">Service the car</string>
 
+
+    <!-- Phase 4: vault, documents and search -->
+
+    <string name="vault_document_untitled">Document</string>
+    <string name="vault_filter_any_type">Any kind</string>
+    <string name="vault_filter_any_item">Anything</string>
+    <string name="vault_filter_any_year">Any year</string>
+    <string name="vault_filter_clear">Clear filters</string>
+    <string name="vault_filtered_empty_title">Nothing matches those filters</string>
+    <string name="vault_filtered_empty_message">Try another kind, thing or year — or clear the filters.</string>
+    <string name="vault_add_document">Add document</string>
+    <string name="vault_search">Search everything</string>
+    <string name="vault_pdf_badge">PDF</string>
+    <string name="cd_vault_thumbnail">First page of %1$s</string>
+
+    <plurals name="vault_count">
+        <item quantity="one">%1$d document</item>
+        <item quantity="other">%1$d documents</item>
+    </plurals>
+
+    <plurals name="vault_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+
+    <plurals name="vault_size_mb">
+        <item quantity="one">%1$d MB</item>
+        <item quantity="other">%1$d MB</item>
+    </plurals>
+
+    <string name="document_type_receipt">Receipt</string>
+    <string name="document_type_warranty">Warranty</string>
+    <string name="document_type_manual">Manual</string>
+    <string name="document_type_other">Other</string>
+
+    <string name="document_editor_new_title">Add document</string>
+    <string name="document_editor_edit_title">Edit document</string>
+    <string name="document_source_title">Where is it coming from?</string>
+    <string name="document_source_scanner">Scan it</string>
+    <string name="document_source_scanner_supporting">Camera, cropping and a multi-page PDF, all on the device.</string>
+    <string name="document_source_photo">Choose a photo</string>
+    <string name="document_source_photo_supporting">A photograph you already took.</string>
+    <string name="document_source_file">Choose a file</string>
+    <string name="document_source_file_supporting">A JPEG, PNG, WebP, HEIC or PDF.</string>
+    <string name="document_source_scanner_unavailable">The document scanner needs Google Play services, which this device does not have. A photo or a file works just as well.</string>
+    <string name="document_copying">Copying the file…</string>
+    <string name="document_copy_unsupported">That file type is not supported. Use a JPEG, PNG, WebP, HEIC or PDF.</string>
+    <string name="document_copy_too_large">That file is larger than %1$d MB.</string>
+    <string name="document_copy_unreadable">That file could not be read. Try another copy of it.</string>
+    <string name="document_recognition_running">Reading the text…</string>
+    <string name="document_recognition_done">Read on this device. Nothing below is saved until you tap it.</string>
+    <string name="document_recognition_empty">No text could be read from this file. You can type the details yourself.</string>
+    <string name="document_recognition_scripts">Reads printed Latin-script text — English, French, German, Spanish, Italian, Portuguese, Dutch and similar. It does not read handwriting or other scripts such as Amharic, Arabic, Cyrillic, Chinese, Japanese, Korean or Devanagari; type those details in instead.</string>
+    <string name="document_suggestion_store">Store looks like %1$s</string>
+    <string name="document_suggestion_date">Date looks like %1$s</string>
+    <string name="document_suggestion_total">Total looks like %1$s</string>
+    <string name="document_suggestion_use">Use</string>
+    <string name="document_field_store">Store</string>
+    <string name="document_field_total">Total</string>
+    <string name="document_field_date">Date on the document</string>
+    <string name="document_field_kind">Kind</string>
+    <string name="document_field_item">Belongs to</string>
+    <string name="document_field_item_placeholder">Choose one of your things</string>
+    <string name="document_error_no_item">Choose what this document belongs to.</string>
+    <string name="document_error_bad_total">That total is not a number.</string>
+    <string name="document_save_failed">The document could not be saved.</string>
+    <string name="document_discard_title">Discard this document?</string>
+    <string name="document_discard_message">The copy taken from your phone is deleted, and nothing is saved.</string>
+    <string name="cd_document_preview">Preview of the document</string>
+
+    <string name="viewer_page_of">Page %1$d of %2$d</string>
+    <string name="viewer_previous_page">Previous page</string>
+    <string name="viewer_next_page">Next page</string>
+    <string name="viewer_zoom_hint">Pinch to zoom, double-tap to fit</string>
+    <string name="viewer_delete_title">Delete this document?</string>
+    <string name="viewer_delete_message">The file and its thumbnail are deleted from this device. This cannot be undone.</string>
+    <string name="viewer_deleted">Document deleted</string>
+    <string name="viewer_text_title">Recognised text</string>
+    <string name="viewer_text_empty">No text was recognised on this document. The document is still searchable by its store and its thing.</string>
+    <string name="viewer_text_action">Recognised text</string>
+    <string name="viewer_open_item">Open %1$s</string>
+    <string name="viewer_missing">That document is no longer here.</string>
+    <string name="viewer_source_scanner">Scanned</string>
+    <string name="viewer_source_photo">Photo</string>
+    <string name="viewer_source_file">File</string>
+
+    <string name="search_title">Search</string>
+    <string name="search_placeholder">Items, tasks, receipts, serial numbers</string>
+    <string name="search_hint">Type at least two characters.</string>
+    <string name="search_empty_title">Nothing found</string>
+    <string name="search_empty_message">Try a word printed on a receipt, a serial number, or the name of a task.</string>
+    <string name="search_error">Search is unavailable right now. Try again.</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_kind_items">Things</string>
+    <string name="search_kind_tasks">Tasks</string>
+    <string name="search_kind_documents">Documents</string>
+
+    <string name="item_documents_title">Documents</string>
+    <string name="item_documents_empty">No receipts or manuals yet.</string>
+    <string name="item_documents_add">Attach a document</string>
 </resources>

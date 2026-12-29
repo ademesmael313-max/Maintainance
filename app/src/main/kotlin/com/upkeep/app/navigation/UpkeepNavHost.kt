@@ -5,11 +5,12 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
+import com.upkeep.app.feature.document.DocumentEditorScreen
+import com.upkeep.app.feature.document.DocumentViewerScreen
 import com.upkeep.app.feature.home.HomeScreen
 import com.upkeep.app.feature.item.ItemDetailScreen
 import com.upkeep.app.feature.item.ItemEditorScreen
-import com.upkeep.app.feature.placeholder.PlaceholderScreen
+import com.upkeep.app.feature.search.SearchScreen
 import com.upkeep.app.feature.settings.SettingsScreen
 import com.upkeep.app.feature.task.TaskEditorScreen
 import com.upkeep.app.feature.timeline.TimelineScreen
@@ -22,6 +23,10 @@ fun UpkeepNavHost(
 ) {
     val openSettings: () -> Unit = { navController.navigate(SettingsRoute) }
     val back: () -> Unit = { navController.popBackStack() }
+    val openSearch: () -> Unit = { navController.navigate(SearchRoute) }
+    val openDocument: (Long) -> Unit = { documentId ->
+        navController.navigate(DocumentViewerRoute(documentId))
+    }
 
     NavHost(
         navController = navController,
@@ -40,24 +45,19 @@ fun UpkeepNavHost(
                 onOpenSettings = openSettings,
                 onAddItem = { navController.navigate(ItemEditorRoute()) },
                 onOpenItem = { itemId -> navController.navigate(ItemDetailRoute(itemId)) },
+                onSearch = openSearch,
             )
         }
         composable<VaultRoute> {
             VaultScreen(
                 onOpenSettings = openSettings,
-                onScanReceipt = {
-                    navController.navigate(PlaceholderRoute(PlaceholderKind.SCAN_RECEIPT))
-                },
+                onOpenDocument = openDocument,
+                onAddDocument = { navController.navigate(DocumentEditorRoute()) },
+                onSearch = openSearch,
             )
         }
         composable<SettingsRoute> {
             SettingsScreen(onBack = back)
-        }
-        composable<PlaceholderRoute> { backStackEntry ->
-            PlaceholderScreen(
-                kind = backStackEntry.toRoute<PlaceholderRoute>().kind,
-                onBack = back,
-            )
         }
         composable<ItemDetailRoute> {
             ItemDetailScreen(
@@ -65,6 +65,35 @@ fun UpkeepNavHost(
                 onEditItem = { itemId -> navController.navigate(ItemEditorRoute(itemId = itemId)) },
                 onAddTask = { itemId -> navController.navigate(TaskEditorRoute(itemId = itemId)) },
                 onEditTask = { taskId -> navController.navigate(TaskEditorRoute(taskId = taskId)) },
+                onOpenDocument = openDocument,
+                onAddDocument = { itemId ->
+                    navController.navigate(DocumentEditorRoute(itemId = itemId))
+                },
+            )
+        }
+        composable<DocumentEditorRoute> {
+            DocumentEditorScreen(
+                onBack = back,
+                onSaved = { documentId ->
+                    // Back where the document came from (the vault, or the thing it belongs to),
+                    // then straight into the viewer so the save has a visible result.
+                    back()
+                    navController.navigate(DocumentViewerRoute(documentId))
+                },
+            )
+        }
+        composable<DocumentViewerRoute> {
+            DocumentViewerScreen(
+                onBack = back,
+                onOpenItem = { itemId -> navController.navigate(ItemDetailRoute(itemId)) },
+            )
+        }
+        composable<SearchRoute> {
+            SearchScreen(
+                onBack = back,
+                onOpenItem = { itemId -> navController.navigate(ItemDetailRoute(itemId)) },
+                onOpenTask = { taskId -> navController.navigate(TaskEditorRoute(taskId)) },
+                onOpenDocument = openDocument,
             )
         }
         composable<ItemEditorRoute> {

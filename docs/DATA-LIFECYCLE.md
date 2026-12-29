@@ -117,3 +117,70 @@ schedule is read (`TaskEntity.toSchedule()`). `MIGRATION_1_2` performs a single
 `ALTER TABLE tasks ADD COLUMN anchor_date INTEGER`; there is **no destructive fallback** in the
 builder, because silently dropping a user's history is never the right answer to a missing
 migration.
+
+---
+
+## Schema version 3: documents and the search index
+
+Version 3 adds one real table (`documents`) and one virtual table (`search_index`). The rules
+above did not change; documents inherit rule 2 (deleting an item deletes its documents) through a
+`FOREIGN KEY … ON DELETE CASCADE`, exactly like tasks and logs.
+
+### A document owns exactly two files
+
+| Stored | Path | Written when |
+| --- | --- | --- |
+| the original | `files/documents/<uuid>.<ext>` | the pick is accepted, before the row exists |
+| the thumbnail | `files/thumbnails/thumb-<uuid>.jpg` | after the copy, 512 px, JPEG q80 |
+
+The copy is the point: a content URI from the scanner, the photo picker or a file provider can be
+revoked, moved or emptied at any time. Upkeep never reads the original again, so nothing breaks
+when it disappears.
+
+### Deleting a document
+
+`DocumentRepository.deleteDocument` reads the row's two paths first, deletes the row and its index
+entry in **one transaction**, and only then unlinks the files. The order matters: a crash between
+the steps leaves an unreferenced file, which the sweep removes; the reverse order could leave a
+row pointing at nothing.
+
+### Three ways a file can be left behind — and the answer to each
+
+1. **The pick was copied but the editor was abandoned.** `DocumentEditorViewModel.onCleared`
+   deletes both files unless the row was saved. This is the normal cancel path, and it happens
+   before the screen's exit animation finishes.
+2. **The pick was replaced by a second pick.** The first copy is unlinked as soon as the second
+   copy succeeds, so at most one unsaved copy exists at a time.
+3. **The app died mid-copy or mid-delete.** Nothing in the app can clean up after a process death,
+   so `DocumentRepository.runMaintenance()` runs once at startup: it lists every path still
+   referenced by `documents`, `items` and `service_logs` and deletes every file in the app's own
+   `documents/`, `thumbnails/` and `photos/` directories that no row mentions. It never touches
+   anything outside app-private storage (rule 5) and it does nothing at all when there are no
+   records, so a fresh install cannot delete a file it is about to be told about.
+
+A cancelled scan never reaches any of this: `DocumentScanner.parseResult` returns `null` for a
+non-`RESULT_OK` result, and `onPicked(uri = null)` returns immediately. Nothing is copied, so
+there is nothing to sweep.
+
+### The search index is derived data
+
+`search_index` holds nothing that is not already in `items`, `tasks` and `documents`: a `title`
+and a `body` for each row, keyed by `docid = refId * 10 + kind` (1 item, 2 task, 3 document).
+SQL triggers keep it in step on insert, update and delete, so it cannot drift while the app runs.
+
+If it is ever wrong — a migration that predates a trigger, a future bug — it is safe to throw away
+and rebuild, because it is derived. That is exactly what startup does when the index is empty but
+records exist, and what `DocumentRepository.rebuildSearchIndex()` does on demand.
+
+Deleting a row never depends on the index: the transaction deletes the real row first, and the
+trigger (plus an explicit delete, belt and braces) removes the index entry.
+
+### What is *not* indexed
+
+- **File contents.** Only recognised text is indexed, and only once the user has saved the
+  document.
+- **Anything outside the app.** No content URI, no path and no thumbnail is written into the
+  index; this is why a search result is a *link to a record*, never a link to a file.
+- **The text before it is confirmed.** Recognition runs in the editor and lives in the form until
+  Save. Abandon the editor and the recognised text is gone with the copy — deliberately, because
+  it describes a document that does not exist.

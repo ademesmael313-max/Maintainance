@@ -26,9 +26,8 @@ import com.upkeep.app.core.design.component.LocalSnackbarHostState
 import com.upkeep.app.core.design.component.UpkeepExpandableFab
 import com.upkeep.app.core.design.icon.UpkeepIcons
 import com.upkeep.app.core.design.theme.UpkeepSpacing
+import com.upkeep.app.navigation.DocumentEditorRoute
 import com.upkeep.app.navigation.ItemEditorRoute
-import com.upkeep.app.navigation.PlaceholderKind
-import com.upkeep.app.navigation.PlaceholderRoute
 import com.upkeep.app.navigation.TaskEditorRoute
 import com.upkeep.app.navigation.TimelineRoute
 import com.upkeep.app.navigation.UpkeepDestination
@@ -69,7 +68,7 @@ fun UpkeepApp(
         FabAction(
             label = stringResource(R.string.action_scan_receipt),
             icon = UpkeepIcons.Scan,
-            onClick = { navController.navigate(PlaceholderRoute(PlaceholderKind.SCAN_RECEIPT)) },
+            onClick = { navController.navigate(DocumentEditorRoute()) },
         ),
         FabAction(
             label = stringResource(R.string.action_add_item),

@@ -6,6 +6,7 @@ import androidx.work.WorkerParameters
 import com.upkeep.app.core.data.ItemRepository
 import com.upkeep.app.core.data.SettingsRepository
 import com.upkeep.app.core.model.UserSettings
+import com.upkeep.app.core.di.CoreEntryPoint
 import dagger.hilt.EntryPointAccessors
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
@@ -27,7 +28,7 @@ class ReminderWorker(
 
         val entryPoint = EntryPointAccessors.fromApplication(
             context,
-            ReminderEntryPoint::class.java,
+            CoreEntryPoint::class.java,
         )
         val settingsRepository = entryPoint.settingsRepository()
 

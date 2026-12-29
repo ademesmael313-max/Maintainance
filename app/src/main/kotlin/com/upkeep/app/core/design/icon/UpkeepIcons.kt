@@ -395,6 +395,101 @@ object UpkeepIcons {
             }
         }
     }
+
+    /** A magnifier: search across everything. */
+    val Search: ImageVector by lazy {
+        build("Upkeep.Search") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2.1f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(10.6f, 4.4f)
+                arcTo(6.2f, 6.2f, 0f, true, true, 10.6f, 16.8f)
+                arcTo(6.2f, 6.2f, 0f, true, true, 10.6f, 4.4f)
+                moveTo(15.4f, 15.4f)
+                lineTo(19.8f, 19.8f)
+            }
+        }
+    }
+
+    /** A page with a folded corner: a document. */
+    val File: ImageVector by lazy {
+        build("Upkeep.File") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(6f, 3.6f)
+                lineTo(14.2f, 3.6f)
+                lineTo(18.6f, 8f)
+                lineTo(18.6f, 20.4f)
+                lineTo(6f, 20.4f)
+                close()
+                moveTo(14f, 3.8f)
+                lineTo(14f, 8.2f)
+                lineTo(18.4f, 8.2f)
+            }
+        }
+    }
+
+    /** A photograph: a frame with a horizon and a sun. */
+    val Photo: ImageVector by lazy {
+        build("Upkeep.Photo") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(4f, 5.4f)
+                lineTo(20f, 5.4f)
+                lineTo(20f, 18.6f)
+                lineTo(4f, 18.6f)
+                close()
+                moveTo(4.4f, 15.6f)
+                lineTo(9.6f, 10.8f)
+                lineTo(13.6f, 14.4f)
+                lineTo(16.4f, 12f)
+                lineTo(19.6f, 15f)
+            }
+        }
+    }
+
+    /** A chevron pointing left, for the previous page. */
+    val ChevronLeft: ImageVector by lazy {
+        build("Upkeep.ChevronLeft") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(14.6f, 5.4f)
+                lineTo(8.6f, 12f)
+                lineTo(14.6f, 18.6f)
+            }
+        }
+    }
+
+    /** A chevron pointing right, for the next page. */
+    val ChevronRight: ImageVector by lazy {
+        build("Upkeep.ChevronRight") {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(9.4f, 5.4f)
+                lineTo(15.4f, 12f)
+                lineTo(9.4f, 18.6f)
+            }
+        }
+    }
 }
 
 private inline fun build(

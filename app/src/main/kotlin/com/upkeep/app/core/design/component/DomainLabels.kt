@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 import com.upkeep.app.R
 import com.upkeep.app.core.common.daysUntil
 import com.upkeep.app.core.common.formatDate
+import com.upkeep.app.core.model.DocumentType
 import com.upkeep.app.core.model.IntervalUnit
 import com.upkeep.app.core.model.ItemCategory
 import java.time.LocalDate
@@ -25,6 +26,15 @@ fun ItemCategory.labelRes(): Int = when (this) {
     ItemCategory.OVEN -> R.string.category_oven
     ItemCategory.HVAC -> R.string.category_hvac
     ItemCategory.OTHER -> R.string.category_other
+}
+
+/** Receipt, warranty, manual, other — the same words the vault filters use. */
+@StringRes
+fun DocumentType.labelRes(): Int = when (this) {
+    DocumentType.RECEIPT -> R.string.document_type_receipt
+    DocumentType.WARRANTY -> R.string.document_type_warranty
+    DocumentType.MANUAL -> R.string.document_type_manual
+    DocumentType.OTHER -> R.string.document_type_other
 }
 
 /** The unit names used on the interval chips. */

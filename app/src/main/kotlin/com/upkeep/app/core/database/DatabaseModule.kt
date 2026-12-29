@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.upkeep.app.core.database.dao.DocumentDao
 import com.upkeep.app.core.database.dao.ItemDao
 import com.upkeep.app.core.database.dao.RoomDao
+import com.upkeep.app.core.database.dao.SearchDao
 import com.upkeep.app.core.database.dao.ServiceLogDao
 import com.upkeep.app.core.database.dao.TaskDao
 import dagger.Module
@@ -26,6 +27,9 @@ object DatabaseModule {
         // No destructive fallback: a missing migration is a bug to fix, not data to drop.
         Room.databaseBuilder(context, UpkeepDatabase::class.java, UpkeepDatabase.NAME)
             .addMigrations(*UpkeepMigrations)
+            // The search index is hand-written SQL, so it is installed on every open as well as
+            // by the migration: an index that is missing can always be rebuilt from the tables.
+            .addCallback(SearchSchema.callback())
             .build()
 
     @Provides
@@ -42,4 +46,7 @@ object DatabaseModule {
 
     @Provides
     fun provideDocumentDao(database: UpkeepDatabase): DocumentDao = database.documentDao()
+
+    @Provides
+    fun provideSearchDao(database: UpkeepDatabase): SearchDao = database.searchDao()
 }

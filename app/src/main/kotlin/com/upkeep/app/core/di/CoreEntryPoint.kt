@@ -1,5 +1,6 @@
-package com.upkeep.app.core.notifications
+package com.upkeep.app.core.di
 
+import com.upkeep.app.core.data.DocumentRepository
 import com.upkeep.app.core.data.ItemRepository
 import com.upkeep.app.core.data.SettingsRepository
 import com.upkeep.app.core.data.TaskRepository
@@ -8,13 +9,17 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Workers are created by WorkManager, not by Hilt, so they reach the graph through an entry
- * point. This keeps the dependency list in one place and avoids a second Hilt integration.
+ * The graph, for code the framework creates rather than Hilt: WorkManager's workers and the
+ * application's own startup maintenance.
+ *
+ * Keeping the list in one place means a worker cannot grow a dependency on a screen, and there is
+ * still exactly one Hilt integration.
  */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
-interface ReminderEntryPoint {
+interface CoreEntryPoint {
     fun taskRepository(): TaskRepository
     fun itemRepository(): ItemRepository
     fun settingsRepository(): SettingsRepository
+    fun documentRepository(): DocumentRepository
 }

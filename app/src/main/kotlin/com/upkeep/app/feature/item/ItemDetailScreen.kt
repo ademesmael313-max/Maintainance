@@ -1,15 +1,20 @@
 package com.upkeep.app.feature.item
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -26,12 +31,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upkeep.app.R
 import com.upkeep.app.core.common.daysUntil
@@ -53,7 +62,7 @@ import com.upkeep.app.core.design.icon.UpkeepIcons
 import com.upkeep.app.core.design.theme.UpkeepSpacing
 import com.upkeep.app.core.model.formatMoney
 import com.upkeep.app.feature.completion.CompletionSheet
-import java.time.LocalDate
+import java.io.File
 import kotlinx.coroutines.flow.collect
 
 /**
@@ -66,6 +75,8 @@ fun ItemDetailScreen(
     onEditItem: (Long) -> Unit,
     onAddTask: (Long) -> Unit,
     onEditTask: (Long) -> Unit,
+    onOpenDocument: (Long) -> Unit,
+    onAddDocument: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ItemDetailViewModel = hiltViewModel(),
 ) {
@@ -152,6 +163,8 @@ fun ItemDetailScreen(
                 onAddTask = { onAddTask(state.content.item.id) },
                 onEditTask = onEditTask,
                 onCompleteTask = viewModel::requestComplete,
+                onOpenDocument = onOpenDocument,
+                onAddDocument = { onAddDocument(state.content.item.id) },
                 modifier = contentModifier,
             )
         }
@@ -187,6 +200,8 @@ private fun ItemDetailBody(
     onAddTask: () -> Unit,
     onEditTask: (Long) -> Unit,
     onCompleteTask: (TaskEntity) -> Unit,
+    onOpenDocument: (Long) -> Unit,
+    onAddDocument: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val item = content.item
@@ -279,6 +294,31 @@ private fun ItemDetailBody(
 
             TextButton(onClick = onAddTask) {
                 Text(text = stringResource(R.string.item_detail_add_task))
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(UpkeepSpacing.sm)) {
+            SectionHeader(text = stringResource(R.string.item_documents_title))
+
+            if (content.documents.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.item_documents_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(UpkeepSpacing.md)) {
+                    items(items = content.documents, key = { row -> row.document.id }) { row ->
+                        DocumentThumb(
+                            document = row,
+                            onClick = { onOpenDocument(row.document.id) },
+                        )
+                    }
+                }
+            }
+
+            TextButton(onClick = onAddDocument) {
+                Text(text = stringResource(R.string.item_documents_add))
             }
         }
 
@@ -500,6 +540,66 @@ private fun DetailRow(labelRes: Int, value: String?) {
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(start = UpkeepSpacing.md),
+            )
+        }
+    }
+}
+
+/** A document as it appears on a thing: its first page, its store and its kind. */
+@Composable
+private fun DocumentThumb(
+    document: com.upkeep.app.core.database.dao.DocumentWithItem,
+    onClick: () -> Unit,
+) {
+    val row = document.document
+    val title = row.storeName?.takeIf { name -> name.isNotBlank() }
+        ?: stringResource(row.type.labelRes())
+
+    Card(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+        modifier = Modifier.width(132.dp),
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(96.dp)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                val thumbnail = row.thumbnailPath
+                if (thumbnail != null) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(File(thumbnail))
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = stringResource(R.string.cd_vault_thumbnail, title),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    Icon(
+                        imageVector = if (row.mimeType == "application/pdf") {
+                            UpkeepIcons.File
+                        } else {
+                            UpkeepIcons.Photo
+                        },
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(UpkeepSpacing.sm),
             )
         }
     }

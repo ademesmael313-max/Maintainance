@@ -5,6 +5,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.upkeep.app.core.model.timeline.SnoozeOption
 import com.upkeep.app.core.model.timeline.snoozeTarget
+import com.upkeep.app.core.di.CoreEntryPoint
 import dagger.hilt.EntryPointAccessors
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
@@ -25,7 +26,7 @@ class ReminderActionWorker(
 
         val entryPoint = EntryPointAccessors.fromApplication(
             applicationContext,
-            ReminderEntryPoint::class.java,
+            CoreEntryPoint::class.java,
         )
         val repository = entryPoint.taskRepository()
 

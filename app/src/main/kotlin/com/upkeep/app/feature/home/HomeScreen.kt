@@ -62,6 +62,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onAddItem: () -> Unit,
     onOpenItem: (Long) -> Unit,
+    onSearch: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -69,6 +70,14 @@ fun HomeScreen(
     UpkeepScreenScaffold(
         title = stringResource(R.string.destination_home),
         onOpenSettings = onOpenSettings,
+        actions = {
+            IconButton(onClick = onSearch) {
+                Icon(
+                    imageVector = UpkeepIcons.Search,
+                    contentDescription = stringResource(R.string.vault_search),
+                )
+            }
+        },
     ) { innerPadding ->
         val contentModifier = Modifier.padding(innerPadding)
         when {
