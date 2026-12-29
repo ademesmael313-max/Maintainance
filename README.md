@@ -83,6 +83,25 @@ footnote rather than added as zero.
 log regardless of currency — the exact addition the phase forbids. It now sums through the same
 ledger and shows one line per currency.
 
+### The optional app lock
+
+Off by default. When it is on, `AppLockGate` wraps the shell — not any one screen — so there is
+no route that can be deep-linked to or restored around it. It asks for any biometric, with the
+device PIN as the fallback through `BiometricPrompt`'s allowed authenticators; Settings shows the
+switch as unavailable when the device has no screen lock, rather than offering a switch that
+cannot work.
+
+Two decisions keep it from being a nuisance: the app starts locked when the setting is on, which
+is the only way a cold start never flashes the library, and leaving the app relocks it only after
+**30 seconds**, so answering a notification or rotating the phone does not turn a fingerprint into
+a chore. Rotation is a configuration change and the timer lives in a ViewModel that outlives it,
+which is why turning the phone does not ask again. Cancelling the prompt leaves the lock screen
+up with a button — a refusal never falls through to the content.
+
+`MainActivity` is a `FragmentActivity` for this one reason: `BiometricPrompt` needs a
+FragmentManager to survive a configuration change mid-prompt. Compose does not mind which activity
+it draws into.
+
 ### Backup and restore
 
 One ZIP holds everything: rooms, things, tasks, service history, documents, and the images

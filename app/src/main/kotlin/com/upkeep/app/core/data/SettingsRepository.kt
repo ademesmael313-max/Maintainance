@@ -44,6 +44,7 @@ class SettingsRepository @Inject constructor(
                 reminderHour = preferences[Keys.REMINDER_HOUR] ?: 9,
                 reminderMinute = preferences[Keys.REMINDER_MINUTE] ?: 0,
                 onboardingCompleted = preferences[Keys.ONBOARDING_COMPLETED] ?: false,
+                biometricLock = preferences[Keys.BIOMETRIC_LOCK] ?: false,
                 warrantyNotifiedKeys = preferences[Keys.WARRANTY_NOTIFIED] ?: emptySet(),
             )
         }
@@ -88,6 +89,10 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    suspend fun setBiometricLock(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.BIOMETRIC_LOCK] = enabled }
+    }
+
     suspend fun setOnboardingCompleted(completed: Boolean) {
         context.settingsDataStore.edit { it[Keys.ONBOARDING_COMPLETED] = completed }
     }
@@ -103,6 +108,7 @@ class SettingsRepository @Inject constructor(
         val REMINDER_HOUR = intPreferencesKey("reminder_hour")
         val REMINDER_MINUTE = intPreferencesKey("reminder_minute")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val BIOMETRIC_LOCK = booleanPreferencesKey("biometric_lock")
         val WARRANTY_NOTIFIED = stringSetPreferencesKey("warranty_notified")
     }
 
