@@ -3,9 +3,13 @@ package com.upkeep.app.core.design.component
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import com.upkeep.app.R
+import com.upkeep.app.core.common.daysUntil
+import com.upkeep.app.core.common.formatDate
 import com.upkeep.app.core.model.IntervalUnit
 import com.upkeep.app.core.model.ItemCategory
+import java.time.LocalDate
 
 /** Keeps category names in one place so the list, the detail and the editor agree. */
 @StringRes
@@ -41,5 +45,25 @@ fun intervalSummary(value: Int, unit: IntervalUnit): String {
         IntervalUnit.WEEKS -> pluralStringResource(R.plurals.interval_every_weeks, count, count)
         IntervalUnit.MONTHS -> pluralStringResource(R.plurals.interval_every_months, count, count)
         IntervalUnit.YEARS -> pluralStringResource(R.plurals.interval_every_years, count, count)
+    }
+}
+
+/**
+ * "3 days overdue" / "Due today" / "Due in 12 days" / "Due 12 Mar 2027". Urgency is in the
+ * words, so colour and an icon only ever reinforce what is already written.
+ */
+@Composable
+fun dueDateLabel(date: LocalDate, today: LocalDate = LocalDate.now()): String {
+    val days = daysUntil(date, today)
+    return when {
+        days < 0L -> pluralStringResource(
+            R.plurals.task_overdue,
+            (-days).toInt(),
+            (-days).toInt(),
+        )
+
+        days == 0L -> stringResource(R.string.task_due_today)
+        days <= 30L -> pluralStringResource(R.plurals.task_due_in_days, days.toInt(), days.toInt())
+        else -> stringResource(R.string.task_due_on, formatDate(date))
     }
 }

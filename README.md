@@ -3,10 +3,11 @@
 A calm, offline-first Android app for home maintenance and warranties. Add something you own
 in under 30 seconds, and Upkeep tells you what needs attention and proves what you own.
 
-**Status: Phase 2 (items, rooms, tasks and recurrence) on branch
-`arena/e68c0e64-maintainance`.** You can now create real things, real rooms and real recurring
-tasks, and complete a task with Undo. Timeline grouping, scanning and monetisation follow in
-later phases (see the roadmap at the bottom).
+**Status: Phase 3 (the Timeline, reminders and the health score) on branch
+`arena/9c26abae-maintainance`.** The app now opens on the next 90 days: grouped, scrollable by
+month, complete-able with a swipe or a button, and nudged once a day by a notification that works
+with the app closed. Scanning and monetisation follow in later phases (see the roadmap at the
+bottom).
 
 ---
 
@@ -35,9 +36,87 @@ every `R.string` / `R.plurals` / `@drawable` / `@style` reference resolves, no d
 resources, every Kotlin package matches its folder, every project-internal import resolves to a
 real declaration, every file's brackets balance, and every unresolved-looking symbol either has
 an import or lives in the same package. Libraries stay on the phase-1 set (AGP 8.7.3 / Kotlin
-2.0.21 / Compose BOM 2024.12.01) and the APIs used were checked against current docs.
+2.0.21 / Compose BOM 2024.12.01) plus WorkManager, and the APIs used were checked against current
+docs rather than guessed.
 
 Run `./gradlew :app:assembleDebug` and send me the first error; I will fix it before Phase 3.
+
+---
+
+## What Phase 3 adds
+
+**The Timeline is the screen the app deserves to open on.** Everything due in the next 90 days,
+in four groups whose names mean what they say (`core/model/timeline/TimelineGrouper.kt`):
+
+| Group | Rule |
+| --- | --- |
+| **Overdue** | due before today |
+| **This week** | today through the coming Sunday, inclusive |
+| **This month** | after that Sunday, through the last day of the current month |
+| **Later** | the rest of the 90 days |
+
+Tasks past the window are dropped rather than piled into "Later", the headers are sticky, and
+tasks inside a group are ordered by due date then title. The arithmetic is pure Kotlin with no
+Android and no clock, so the awkward cases — a Sunday "today", the last day of a month, 29
+February — are unit-tested instead of eyeballed.
+
+**The month strip and the list cannot disagree.** The strip is derived from the same grouped
+state: the highlighted chip is whatever month the first visible row belongs to, and tapping a
+chip scrolls to that month's first task (or to the next task after it, if that month is empty).
+Dots are a density glance — 1–2 tasks, 3–5, 6+ — and overdue work is deliberately not counted.
+A device whose date moved backwards or forwards regroups on resume, because "today" is state in
+the ViewModel rather than a `LocalDate.now()` buried in composition.
+
+**Two ways to act, one result.** Every row swipes to complete (left to right) or to snooze
+(right to left), and carries the same two buttons for anyone who does not swipe — including
+TalkBack, where swipe gestures are not obvious. The swipe is the one-gesture path (done today,
+nothing recorded); the tick opens the completion sheet, so the record-keeping version is one tap
+away; the clock opens snooze. A swipe never leaves a hole: the row snaps back
+and the list redraws from the database, so a task either moves group or leaves the list because
+its data says so.
+
+**Completion records what you are willing to type.** The sheet (`feature/completion/
+CompletionSheet.kt`, shared by the Timeline and the item screen) takes a date, a cost, who did
+it, a note and a photo — all optional. Two taps finishes a chore; a receipt-grade entry costs a
+little more. The photo is a picker `Uri` until you confirm, then it is copied into app-private
+storage by `PhotoStore`, so an abandoned sheet leaves no orphan.
+
+**Snooze always moves forward** and never invents history: the target date is the later of the
+option's offset from today and one day after the task's own due date, so snoozing an overdue
+task cannot leave it in the past, and snoozing does not write a service log. Undo restores the
+previous due date exactly.
+
+**One notification a day, and it keeps working when the app does not.** A periodic
+`ReminderWorker` runs at the time chosen in Settings, reads what is due with a single query and
+posts **one** notification naming the most urgent task. Done and Snooze are notification
+actions: they go to a `BroadcastReceiver`, which enqueues a `CoroutineWorker` — a broadcast has
+seconds to live and the process may be dead, whereas WorkManager finishes the write even if the
+app is killed or the phone reboots. Both `PendingIntent`s are immutable, the taps deep-link to
+`upkeep://timeline`, and the worker reaches the graph through a Hilt `@EntryPoint` rather than a
+second Hilt/WorkManager integration.
+
+**Warranty alerts at 60 and 14 days** come from the same worker on a separate channel, so the
+daily nudge can be muted without losing the warning. Each `(item, threshold)` is remembered in
+DataStore (capped, oldest-trimmed) so a warranty is mentioned **once**, not once a day for two
+months — a fact about notifications, not about the user's data, so it needs no migration.
+
+**The health score** is the share of active tasks that are not overdue. With no tasks it is not
+100% and not 0%: it shows what the number will mean instead of inventing one.
+
+**Denying notifications changes nothing else.** `canPost()` guards every post, so a denial means
+a quiet app rather than a failing job; the Timeline shows a banner and Settings has a row that
+reopens the system dialog (or the system settings, once Android stops showing it), so the
+permission can be granted later without hunting.
+
+### Phase 3 dependency
+
+**WorkManager 2.9.1 — the first dependency added since Phase 1.** A periodic job that survives
+reboots needs an OS scheduler; `AlarmManager` plus a boot receiver would be more code, not less
+code. It is used for exactly two workers: the daily nudge and the Do/Snooze write-behind.
+
+**No schema change.** Every Phase 3 query reads columns Phase 2 already had, so the database
+stays at version 2 and there is no migration to review. The grouping, the month strip and the
+health score are computed in Kotlin from one flow of tasks, which is why they cannot drift apart.
 
 ---
 
@@ -147,9 +226,9 @@ Full write-up: **[docs/DATA-LIFECYCLE.md](docs/DATA-LIFECYCLE.md)**. Short versi
 ### Versions and dependencies
 
 Pinned in `gradle/libs.versions.toml`: AGP 8.7.3, Kotlin 2.0.21, KSP 2.0.21-1.0.28, Hilt 2.52,
-Room 2.6.1, DataStore 1.1.1, Compose BOM 2024.12.01, Navigation 2.8.5, Coil 2.7.0. **Phase 2
-added no dependency**: the photo picker comes from `activity-compose` (1.9.3), which was already
-in the build.
+Room 2.6.1, DataStore 1.1.1, WorkManager 2.9.1, Compose BOM 2024.12.01, Navigation 2.8.5, Coil
+2.7.0. Phase 2 added no dependency (the photo picker came from `activity-compose` 1.9.3);
+**Phase 3 adds WorkManager**, and nothing else.
 
 | Dependency | Why |
 | --- | --- |
@@ -159,12 +238,75 @@ in the build.
 | KSP (not kapt) | Room and Hilt compilers. |
 | `androidx.test:runner`, `room-testing` | Device tests for the database. |
 
-WorkManager, ML Kit and Play Billing are deliberately absent; each arrives with the phase that
-uses it. Coil 2 pulls OkHttp transitively, which is unused: every image comes from a `File`.
+ML Kit and Play Billing are deliberately absent; each arrives with the phase that uses it. Coil 2 pulls OkHttp transitively, which is unused: every image comes from a `File`.
 
 ---
 
-## Check this phase
+## Check Phase 3
+
+**The Timeline**
+
+- [ ] Install, add a few things, then set one task's due date to yesterday, one to today, one to
+      the coming Sunday, one to the end of the month and one to next month: all five appear under
+      the right headers, and the headers stay put while the list scrolls under them.
+- [ ] Scroll: the highlighted month chip follows the list. Tap another month: the list scrolls
+      there and the chip highlights.
+- [ ] Set the device date forward a month and return to the app: the list regroups on resume, the
+      "this month" bucket is now the new month, and today's tasks moved to Overdue.
+- [ ] Set the date back: it regroups the other way. Nothing is lost.
+- [ ] With no tasks at all, the Timeline is an empty state with *Add task*, and the health card
+      says what the score will mean instead of showing 100%.
+
+**Complete and snooze**
+
+- [ ] Swipe a row left to right: it completes, a snackbar says when it is next due, and *Undo*
+      puts it back with the old date.
+- [ ] Swipe right to left: the snooze sheet opens with the three options and the date each one
+      lands on. Pick one; the snackbar offers Undo.
+- [ ] Snooze an overdue task: it lands in the future, never on the same day.
+- [ ] Use the two buttons on a row instead of swiping: same results.
+- [ ] Complete with a cost, who and a note: the item screen's history shows all three, and a
+      photo attached to a completion is visible there too.
+- [ ] TalkBack: each row's buttons are announced with the task's title.
+
+**Notifications (the part that is easy to get wrong)**
+
+- [ ] Keep a task due today, set the reminder time two minutes ahead in Settings, background the
+      app: one notification arrives, naming the task.
+- [ ] **Force-stop the app**, wait for the next day's reminder: it still arrives (WorkManager, not
+      the process).
+- [ ] From the notification, press **Done** with the app closed: reopen the app — the task is
+      completed, rescheduled, and the history has the row.
+- [ ] From the notification, press **Snooze** with the app closed: the task moves to tomorrow.
+- [ ] Tap the notification body: the app opens on the Timeline, whatever screen was showing.
+- [ ] Only one reminder can exist: trigger the job twice and confirm the second replaces the
+      first instead of stacking.
+- [ ] Turn reminders off in Settings: the notification goes away and no new one appears. Turn it
+      back on at a new time: it follows the new time.
+
+**Warranties**
+
+- [ ] Set an item's warranty to end in 60 days: one alert. The next day, no repeat.
+- [ ] Set another to end in 14 days: its own alert, on the warranty channel.
+- [ ] Mute the reminders channel in system settings: warranty alerts still arrive on their own
+      channel.
+
+**Denying notifications**
+
+- [ ] Fresh install, deny the permission: the app is fully usable, the Timeline shows a banner
+      (*Turn on* or *Settings*), and Settings shows *Off* with the same route back.
+- [ ] Grant it later from Settings: reminders arrive without a reinstall.
+
+**Tests**
+
+- [ ] `./gradlew :app:testDebugUnitTest` — the grouping rules (Sunday boundaries, month end, leap
+      day, the 90-day window, sorting, empty sections), the month strip's counts, the health
+      score (including "no tasks" and "everything overdue"), snooze never moving backwards, and
+      the reminder delay across midnight, at the exact time, and with a clamped hour.
+
+---
+
+## Check Phase 2 (still true)
 
 **The 30-second test**
 
@@ -236,8 +378,8 @@ uses it. Coil 2 pulls OkHttp transitively, which is unused: every image comes fr
 | Phase | Scope |
 | --- | --- |
 | 1 | Foundation: packages, design system, navigation shell, database, placeholders |
-| 2 | Items, rooms, tasks and recurrence: editors, recurrence engine with tests, room management, completed item screen ← this branch |
-| 3 | Timeline: month strip, grouping, swipe to complete/snooze, daily WorkManager reminders, deep links |
+| 2 | Items, rooms, tasks and recurrence: editors, recurrence engine with tests, room management, completed item screen |
+| 3 | Timeline: month strip, grouping, swipe to complete/snooze, daily WorkManager reminders, deep links ← this branch |
 | 4 | Documents, ML Kit scanning + on-device OCR, vault grid with filters, global search, orphan-file sweep |
 | 5 | Motion: shared-element item hero, container transforms, completion choreography, parallax headers, predictive back |
 | 6 | Break mode, home health score, warranty radar, weekend batch, cost view, PDF handover, Glance widget, Play Billing unlock, biometric lock, ZIP backup/restore, tested migrations |

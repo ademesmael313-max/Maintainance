@@ -8,9 +8,16 @@ data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
     val currencyCode: String = deviceCurrencyCode(),
+    val remindersEnabled: Boolean = true,
     val reminderHour: Int = 9,
     val reminderMinute: Int = 0,
     val onboardingCompleted: Boolean = false,
+    /**
+     * Warranty alerts already shown, as "itemId:daysLeft". Notifications must arrive once:
+     * the daily job checks the same threshold every day, so the marker is what stops a second
+     * identical warning.
+     */
+    val warrantyNotifiedKeys: Set<String> = emptySet(),
 )
 
 enum class ThemeMode {

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -34,6 +35,7 @@ import com.upkeep.app.core.common.formatTimeOfDay
 import com.upkeep.app.core.model.ThemeMode
 import com.upkeep.app.core.design.component.UpkeepScreenScaffold
 import com.upkeep.app.core.design.theme.UpkeepSpacing
+import com.upkeep.app.core.notifications.rememberNotificationPermissionState
 
 @Composable
 fun SettingsScreen(
@@ -41,6 +43,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val notificationPermission = rememberNotificationPermissionState()
     var showCurrencyPicker by rememberSaveable { mutableStateOf(false) }
     var showReminderPicker by rememberSaveable { mutableStateOf(false) }
 
@@ -92,7 +95,63 @@ fun SettingsScreen(
                     supportingRes = R.string.settings_reminder_time_supporting,
                     onClick = { showReminderPicker = true },
                 )
-                CaptionText(textRes = R.string.settings_reminder_inactive)
+                SettingsSwitchRow(
+                    titleRes = R.string.settings_reminders_switch,
+                    supportingRes = R.string.settings_reminders_switch_supporting,
+                    checked = settings.remindersEnabled,
+                    enabled = true,
+                    onCheckedChange = viewModel::setRemindersEnabled,
+                )
+            }
+            item {
+                SectionHeader(titleRes = R.string.settings_section_notifications)
+                SettingsRow(
+                    titleRes = R.string.settings_notifications,
+                    value = if (notificationPermission.granted) {
+                        stringResource(R.string.settings_notifications_on)
+                    } else {
+                        stringResource(R.string.settings_notifications_off)
+                    },
+                    supportingRes = if (notificationPermission.granted) {
+                        R.string.settings_notifications_supporting
+                    } else {
+                        R.string.settings_notifications_denied
+                    },
+                    onClick = {
+                        if (notificationPermission.canAsk) {
+                            notificationPermission.request()
+                        } else {
+                            notificationPermission.openSettings()
+                        }
+                    },
+                )
+                if (!notificationPermission.granted) {
+                    Button(
+                        onClick = {
+                            if (notificationPermission.canAsk) {
+                                notificationPermission.request()
+                            } else {
+                                notificationPermission.openSettings()
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = UpkeepSpacing.touchTarget),
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (notificationPermission.canAsk) {
+                                    R.string.settings_notifications_enable
+                                } else {
+                                    R.string.settings_notifications_open_settings
+                                },
+                            ),
+                        )
+                    }
+                    if (settings.remindersEnabled) {
+                        CaptionText(textRes = R.string.settings_reminders_need_permission)
+                    }
+                }
             }
             item {
                 SectionHeader(titleRes = R.string.settings_section_privacy)

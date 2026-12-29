@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.upkeep.app.core.database.entity.ItemEntity
 import com.upkeep.app.core.model.ItemWithRoom
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -40,6 +41,10 @@ interface ItemDao {
 
     @Query("SELECT * FROM items ORDER BY name COLLATE NOCASE")
     suspend fun getAll(): List<ItemEntity>
+
+    /** Items whose warranty ends on exactly [date]; used by the 60 and 14 day alerts. */
+    @Query("SELECT * FROM items WHERE warranty_end_date = :date ORDER BY name COLLATE NOCASE")
+    suspend fun getByWarrantyEnd(date: LocalDate): List<ItemEntity>
 
     @Insert
     suspend fun insert(item: ItemEntity): Long

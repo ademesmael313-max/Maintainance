@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.upkeep.app.core.model.ThemeMode
 import com.upkeep.app.core.model.UserSettings
@@ -39,9 +40,11 @@ class SettingsRepository @Inject constructor(
                 themeMode = preferences[Keys.THEME_MODE].toThemeMode(),
                 dynamicColor = preferences[Keys.DYNAMIC_COLOR] ?: true,
                 currencyCode = preferences[Keys.CURRENCY_CODE] ?: deviceCurrencyCode(),
+                remindersEnabled = preferences[Keys.REMINDERS_ENABLED] ?: true,
                 reminderHour = preferences[Keys.REMINDER_HOUR] ?: 9,
                 reminderMinute = preferences[Keys.REMINDER_MINUTE] ?: 0,
                 onboardingCompleted = preferences[Keys.ONBOARDING_COMPLETED] ?: false,
+                warrantyNotifiedKeys = preferences[Keys.WARRANTY_NOTIFIED] ?: emptySet(),
             )
         }
 
@@ -55,6 +58,27 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setCurrencyCode(code: String) {
         context.settingsDataStore.edit { it[Keys.CURRENCY_CODE] = code }
+    }
+
+    suspend fun setRemindersEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.REMINDERS_ENABLED] = enabled }
+    }
+
+    /**
+     * Records warranty warnings that have been posted. The set is capped so it cannot grow
+     * without bound; old keys for deleted items are dropped by the cap rather than by a sweep.
+     */
+    suspend fun addWarrantyNotified(keys: Set<String>) {
+        if (keys.isEmpty()) return
+        context.settingsDataStore.edit { preferences ->
+            val existing = preferences[Keys.WARRANTY_NOTIFIED] ?: emptySet()
+            val merged = existing + keys
+            preferences[Keys.WARRANTY_NOTIFIED] = if (merged.size > MAX_WARRANTY_KEYS) {
+                keys
+            } else {
+                merged
+            }
+        }
     }
 
     suspend fun setReminderTime(hour: Int, minute: Int) {
@@ -75,8 +99,15 @@ class SettingsRepository @Inject constructor(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val CURRENCY_CODE = stringPreferencesKey("currency_code")
+        val REMINDERS_ENABLED = booleanPreferencesKey("reminders_enabled")
         val REMINDER_HOUR = intPreferencesKey("reminder_hour")
         val REMINDER_MINUTE = intPreferencesKey("reminder_minute")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val WARRANTY_NOTIFIED = stringSetPreferencesKey("warranty_notified")
+    }
+
+    private companion object {
+        /** Enough for a hundred items at both thresholds. */
+        const val MAX_WARRANTY_KEYS = 200
     }
 }

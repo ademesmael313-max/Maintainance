@@ -1,7 +1,7 @@
 # Data lifecycle: what happens when something is deleted
 
-Upkeep keeps five tables. Rows are cheap; a user's records are not, so every delete rule is a
-deliberate choice rather than a cascade default.
+Upkeep keeps five tables, plus a small DataStore file for settings. Rows are cheap; a user's
+records are not, so every delete rule is a deliberate choice rather than a cascade default.
 
 ```
 rooms ──1:n──▶ items ──1:n──▶ tasks ──1:n──▶ service_logs
@@ -81,6 +81,33 @@ transaction. It is idempotent: running it twice leaves the same state.
 The phases here are deliberately asymmetric with deletion: a completion is another row, so
 reversing it is exact. A deleted *item* is gone along with its subtree, so undoing that would
 need a soft delete, and it does not pretend to offer one.
+
+## Snooze is a date change, not a record
+
+Snoozing a task writes **one column** — `tasks.next_due_date` — and nothing else. No service log
+is written, because nothing was done; no "snoozed" flag is stored, because a snooze is
+indistinguishable from a due date the user chose. The returned `TaskSnooze` carries the previous
+due date, which is all Undo needs to put it back exactly.
+
+The target is the later of the option's offset from today and one day after the task's own due
+date, so snoozing is strictly forward. Snoozing an overdue task therefore lands in the future,
+not "tomorrow" relative to a date that has already passed.
+
+## What the reminder job remembers, and where
+
+Two things could be stored and only one is:
+
+* **"What is due" is never stored.** The daily worker reads it from `tasks.next_due_date` at the
+  moment it runs. A cached list would go stale the instant the user completes something from a
+  notification, and would need invalidating from every write path.
+* **"Have I already said this warranty is ending?" is stored**, in DataStore
+  (`warranty_notified`, a set of `"itemId:daysLeft"` keys capped at 200). It is a fact about
+  notifications, not about the user's data: it needs no migration, it is safe to lose (the worst
+  case is one repeated warning), and it must not survive as a row that a future schema has to
+  carry. Old keys are trimmed when the cap is reached.
+
+Nothing about notifications is written to Room, so a user who denies the permission, or mutes a
+channel, changes nothing in the database — and uninstalling is still a complete delete.
 
 ## Schema version 2
 

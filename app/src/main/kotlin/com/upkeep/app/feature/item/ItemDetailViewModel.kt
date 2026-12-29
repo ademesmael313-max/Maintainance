@@ -6,15 +6,16 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.upkeep.app.core.common.parseMoneyToMinor
 import com.upkeep.app.core.data.ItemRepository
+import com.upkeep.app.core.data.PhotoStore
 import com.upkeep.app.core.data.SettingsRepository
 import com.upkeep.app.core.data.TaskCompletion
 import com.upkeep.app.core.data.TaskRepository
 import com.upkeep.app.core.database.entity.ItemEntity
 import com.upkeep.app.core.database.entity.ServiceLogEntity
 import com.upkeep.app.core.database.entity.TaskEntity
+import com.upkeep.app.feature.completion.CompletionDraft
 import com.upkeep.app.navigation.ItemDetailRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -59,6 +60,7 @@ class ItemDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val itemRepository: ItemRepository,
     private val taskRepository: TaskRepository,
+    private val photoStore: PhotoStore,
     settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
@@ -112,15 +114,15 @@ class ItemDetailViewModel @Inject constructor(
     }
 
     /**
-     * Writes the ServiceLog and rolls the due date in one transaction, then tells the screen
-     * so it can offer Undo while the snackbar is up.
+     * Writes the ServiceLog — date, cost, who, note and photo, all optional — and rolls the due
+     * date in one transaction, then tells the screen so it can offer Undo while the snackbar is up.
      */
-    fun confirmComplete(costText: String, performedBy: String) {
+    fun confirmComplete(draft: CompletionDraft) {
         val task = _completionTarget.value ?: return
         _completionTarget.value = null
         val currency = (uiState.value as? ItemDetailUiState.Content)?.content?.currencyCode
             ?: "USD"
-        val trimmedCost = costText.trim()
+        val trimmedCost = draft.costText.trim()
         val costMinor = if (trimmedCost.isEmpty()) {
             null
         } else {
@@ -129,11 +131,14 @@ class ItemDetailViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
+                val photoPath = draft.photoUri?.let { uri -> photoStore.saveFrom(uri) }
                 val completion = taskRepository.completeTask(
                     taskId = task.id,
-                    completedOn = LocalDate.now(),
+                    completedOn = draft.doneOn,
                     costMinor = costMinor,
-                    performedBy = performedBy.trim().ifBlank { null },
+                    performedBy = draft.performedBy.trim().ifBlank { null },
+                    note = draft.note.trim().ifBlank { null },
+                    photoPath = photoPath,
                 )
                 if (completion != null) {
                     _events.emit(ItemDetailEvent.Completed(completion))

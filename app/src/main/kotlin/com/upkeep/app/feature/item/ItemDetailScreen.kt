@@ -24,23 +24,18 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upkeep.app.R
 import com.upkeep.app.core.common.daysUntil
 import com.upkeep.app.core.common.formatDate
-import com.upkeep.app.core.common.parseMoneyToMinor
 import com.upkeep.app.core.database.entity.ServiceLogEntity
 import com.upkeep.app.core.database.entity.TaskEntity
 import com.upkeep.app.core.design.component.PhotoImage
@@ -51,12 +46,13 @@ import com.upkeep.app.core.design.component.LocalSnackbarHostState
 import com.upkeep.app.core.design.component.UpkeepLoadingState
 import com.upkeep.app.core.design.component.UpkeepScreenScaffold
 import com.upkeep.app.core.design.component.UpkeepSectionCard
-import com.upkeep.app.core.design.component.UpkeepTextField
+import com.upkeep.app.core.design.component.dueDateLabel
 import com.upkeep.app.core.design.component.intervalSummary
 import com.upkeep.app.core.design.component.labelRes
 import com.upkeep.app.core.design.icon.UpkeepIcons
 import com.upkeep.app.core.design.theme.UpkeepSpacing
 import com.upkeep.app.core.model.formatMoney
+import com.upkeep.app.feature.completion.CompletionSheet
 import java.time.LocalDate
 import kotlinx.coroutines.flow.collect
 
@@ -163,12 +159,13 @@ fun ItemDetailScreen(
 
     val target = completionTarget
     if (target != null) {
-        val currency = (uiState as? ItemDetailUiState.Content)?.content?.currencyCode ?: "USD"
-        CompleteTaskDialog(
-            task = target,
-            currencyCode = currency,
-            onConfirm = { cost, who -> viewModel.confirmComplete(cost, who) },
+        val content = (uiState as? ItemDetailUiState.Content)?.content
+        CompletionSheet(
+            title = target.title,
+            subtitle = content?.item?.name,
+            currencyCode = content?.currencyCode ?: "USD",
             onDismiss = viewModel::dismissComplete,
+            onConfirm = viewModel::confirmComplete,
         )
     }
 
@@ -374,17 +371,6 @@ private fun warrantyHeadline(endDate: LocalDate?): String {
 }
 
 @Composable
-private fun dueLabel(date: LocalDate): String {
-    val days = daysUntil(date)
-    return when {
-        days < 0L -> pluralStringResource(R.plurals.task_overdue, (-days).toInt(), (-days).toInt())
-        days == 0L -> stringResource(R.string.task_due_today)
-        days <= 30L -> pluralStringResource(R.plurals.task_due_in_days, days.toInt(), days.toInt())
-        else -> stringResource(R.string.task_due_on, formatDate(date))
-    }
-}
-
-@Composable
 private fun TaskRow(
     task: TaskEntity,
     onClick: () -> Unit,
@@ -420,7 +406,7 @@ private fun TaskRow(
                     )
                 }
                 Text(
-                    text = dueLabel(task.nextDueDate),
+                    text = dueDateLabel(task.nextDueDate),
                     style = MaterialTheme.typography.labelLarge,
                     color = if (overdue) {
                         MaterialTheme.colorScheme.error
@@ -473,6 +459,18 @@ private fun HistoryRow(log: ServiceLogEntity, currencyCode: String) {
                 fontWeight = FontWeight.Medium,
             )
         }
+        if (log.photoPath != null) {
+            PhotoImage(
+                path = log.photoPath,
+                contentDescription = stringResource(
+                    R.string.cd_completion_photo,
+                    formatDate(log.dateDone),
+                ),
+                modifier = Modifier.size(56.dp),
+                shape = MaterialTheme.shapes.small,
+                iconSize = 20.dp,
+            )
+        }
     }
 }
 
@@ -505,62 +503,4 @@ private fun DetailRow(labelRes: Int, value: String?) {
             )
         }
     }
-}
-
-/** Optional cost and who did it; both can be left blank for a two-tap completion. */
-@Composable
-private fun CompleteTaskDialog(
-    task: TaskEntity,
-    currencyCode: String,
-    onConfirm: (costText: String, performedBy: String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var cost by remember { mutableStateOf("") }
-    var performedBy by remember { mutableStateOf("") }
-    var costInvalid by remember { mutableStateOf(false) }
-
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.task_complete_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(UpkeepSpacing.md)) {
-                Text(text = task.title, style = MaterialTheme.typography.bodyLarge)
-                UpkeepTextField(
-                    value = cost,
-                    onValueChange = {
-                        cost = it
-                        costInvalid = false
-                    },
-                    label = stringResource(R.string.task_complete_cost),
-                    isError = costInvalid,
-                    errorText = stringResource(R.string.item_price_invalid),
-                    keyboardType = KeyboardType.Decimal,
-                )
-                UpkeepTextField(
-                    value = performedBy,
-                    onValueChange = { performedBy = it },
-                    label = stringResource(R.string.task_complete_by),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    val trimmed = cost.trim()
-                    if (trimmed.isNotEmpty() && parseMoneyToMinor(trimmed, currencyCode) == null) {
-                        costInvalid = true
-                    } else {
-                        onConfirm(cost, performedBy)
-                    }
-                },
-            ) {
-                Text(text = stringResource(R.string.task_complete_confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.action_cancel))
-            }
-        },
-    )
 }
