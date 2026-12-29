@@ -3,6 +3,7 @@ package com.upkeep.app.core.data
 import androidx.room.withTransaction
 import com.upkeep.app.core.database.UpkeepDatabase
 import com.upkeep.app.core.database.dao.ServiceLogDao
+import com.upkeep.app.core.database.dao.SearchDao
 import com.upkeep.app.core.database.dao.TaskDao
 import com.upkeep.app.core.database.entity.ServiceLogEntity
 import com.upkeep.app.core.database.entity.TaskEntity
@@ -36,6 +37,7 @@ class TaskRepository @Inject constructor(
     private val database: UpkeepDatabase,
     private val taskDao: TaskDao,
     private val serviceLogDao: ServiceLogDao,
+    private val searchDao: SearchDao,
 ) {
 
     fun observeTasksForItem(itemId: Long): Flow<List<TaskEntity>> = taskDao.observeForItem(itemId)
@@ -69,7 +71,10 @@ class TaskRepository @Inject constructor(
         }
 
     suspend fun deleteTask(task: TaskEntity) {
-        database.withTransaction { taskDao.delete(task) }
+        database.withTransaction {
+            taskDao.delete(task)
+            searchDao.deleteForTask(task.id)
+        }
     }
 
     /**

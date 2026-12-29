@@ -1,6 +1,7 @@
 package com.upkeep.app.core.database
 
 import androidx.room.TypeConverter
+import com.upkeep.app.core.model.DocumentSource
 import com.upkeep.app.core.model.DocumentType
 import com.upkeep.app.core.model.IntervalUnit
 import com.upkeep.app.core.model.ItemCategory
@@ -40,6 +41,13 @@ class Converters {
     @TypeConverter
     fun stringToIntervalUnit(value: String?): IntervalUnit? =
         value?.let { name -> IntervalUnit.entries.firstOrNull { it.name == name } ?: IntervalUnit.MONTHS }
+
+    @TypeConverter
+    fun documentSourceToString(value: DocumentSource?): String? = value?.name
+
+    @TypeConverter
+    fun stringToDocumentSource(value: String?): DocumentSource? =
+        value?.let { name -> DocumentSource.entries.firstOrNull { it.name == name } ?: DocumentSource.FILE }
 
     @TypeConverter
     fun documentTypeToString(value: DocumentType?): String? = value?.name

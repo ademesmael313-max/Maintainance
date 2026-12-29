@@ -37,6 +37,19 @@ class PhotoStore @Inject constructor(
         }.getOrNull()
     }
 
+    /**
+     * Deletes photos no row refers to — the ruin left by a crash between copying a file and
+     * saving its row. Only ever touches the photos directory this class owns.
+     */
+    suspend fun sweepOrphans(referenced: Set<String>): Int = withContext(Dispatchers.IO) {
+        var removed = 0
+        val children = photosDir.listFiles() ?: return@withContext 0
+        children.forEach { file ->
+            if (file.isFile && file.absolutePath !in referenced && file.delete()) removed++
+        }
+        removed
+    }
+
     /** Best-effort unlink. A failure here must never roll back a delete the user asked for. */
     suspend fun delete(path: String?) = withContext(Dispatchers.IO) {
         if (path.isNullOrBlank()) return@withContext

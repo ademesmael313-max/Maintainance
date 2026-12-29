@@ -3,11 +3,12 @@
 A calm, offline-first Android app for home maintenance and warranties. Add something you own
 in under 30 seconds, and Upkeep tells you what needs attention and proves what you own.
 
-**Status: Phase 3 (the Timeline, reminders and the health score) on branch
-`arena/9c26abae-maintainance`.** The app now opens on the next 90 days: grouped, scrollable by
-month, complete-able with a swipe or a button, and nudged once a day by a notification that works
-with the app closed. Scanning and monetisation follow in later phases (see the roadmap at the
-bottom).
+**Status: Phase 4 (the vault, scanning and search) on branch
+`arena/48ba2437-maintainance`.** Every receipt, warranty and manual now has somewhere to live:
+attach it from the ML Kit document scanner, the photo picker or the file picker, let on-device
+text recognition suggest the store, date and total, and find it again by typing any word printed
+on it. The Timeline from Phase 3 still opens the app. Motion and monetisation follow in later
+phases (see the roadmap at the bottom).
 
 ---
 
@@ -35,11 +36,73 @@ This was written in a sandbox with **no JDK, no Android SDK and no access to Goo
 every `R.string` / `R.plurals` / `@drawable` / `@style` reference resolves, no duplicate
 resources, every Kotlin package matches its folder, every project-internal import resolves to a
 real declaration, every file's brackets balance, and every unresolved-looking symbol either has
-an import or lives in the same package. Libraries stay on the phase-1 set (AGP 8.7.3 / Kotlin
-2.0.21 / Compose BOM 2024.12.01) plus WorkManager, and the APIs used were checked against current
-docs rather than guessed.
+an import or lives in the same package. Libraries are AGP 8.7.3 / Kotlin 2.0.21 / Compose BOM
+2024.12.01 plus Room, Hilt, WorkManager, Coil and (new in Phase 4) ML Kit text recognition and the
+Play-services document scanner, and the APIs used were checked against current docs rather than
+guessed. Unit tests were written for every pure model and none of them has been run either.
 
-Run `./gradlew :app:assembleDebug` and send me the first error; I will fix it before Phase 3.
+Phase 4 adds two libraries and a database migration on top of that, so the first build is the
+one to watch: `text-recognition 16.0.0` (bundled Latin model) and
+`play-services-mlkit-document-scanner 16.0.0-beta1`. Run `./gradlew :app:assembleDebug` and send
+me the first error; I will fix it before Phase 5.
+
+---
+
+## What Phase 4 adds
+
+**A document is a row plus two files.** The row is `documents` (schema version 3); the files are
+a copy of the original and a thumbnail, both in app-private storage under `files/documents/` and
+`files/thumbnails/`. Nothing points at a content URI that can expire, so a receipt attached today
+still opens in five years.
+
+**Three ways in, and none of them can leave a mess.** The ML Kit document scanner (camera, crop,
+multi-page, `DocumentScanner.kt`), the Android photo picker (`PickVisualMedia`, no storage
+permission) and the file picker (`OpenDocument`, images and PDFs). Every route ends in the same
+`DocumentStore.copyFrom`, which reads the type, refuses anything outside
+`image/jpeg|png|webp|heic|avif` and `application/pdf`, and stops at **40 MB** with a sentence the
+user can act on. A cancelled scan returns no URI, so nothing is copied and nothing needs sweeping;
+a document that is copied but never saved is deleted in `onCleared`, so backing out of the editor
+leaves the disk exactly as it found it.
+
+**Text recognition is a suggestion, never an edit.** `TextRecogniser` runs ML Kit's on-device
+Latin recogniser (`DEFAULT_OPTIONS`) over the image, or over the first three pages of a PDF
+rendered at 1600 px, and `ReceiptParser` turns the result into three guesses: the store, the date
+and the total. Each guess has a **Use** button and its own line; nothing is written until the
+user confirms it, and manual entry is always there for the scripts the recogniser does not read —
+the editor says which ones it does. Arabic, Amharic, Chinese and every other non-Latin script are
+typed by hand, and that is a supported path rather than a degraded one.
+
+**The vault is a grid you can narrow** by type, by thing and by year — three chips, all
+combinable, with the year taken from the document's own date and falling back to the year it was
+added. Tap a card and the viewer opens full screen on black: pinch to zoom 1–6×, double-tap to
+2.5×, PDF pages rendered one at a time so a 40-page manual never allocates 40 bitmaps.
+
+**Search is Room FTS4, not a `LIKE` scan.** A hand-written `search_index` virtual table
+(`SearchSchema.kt`, `SearchSql.kt`) is kept in step by SQL triggers on items, tasks and documents,
+so notes, serial numbers and recognised text all become searchable the moment they are saved. The
+query is tokenised in Kotlin (`SearchQuery`) — lowercase alphanumeric words, the last one a
+prefix so search works while typing — which means FTS operators can never reach SQLite. An empty
+index with records present is rebuilt at startup, and `docs/DATA-LIFECYCLE.md` documents the
+sweep that deletes files no row refers to.
+
+**A large PDF or photo does not freeze the app.** Decoding, copying, thumbnailing, page counting
+and recognition all run on `Dispatchers.IO`; the grid loads 512 px thumbnails through Coil rather
+than originals; the viewer renders one page at a time and recycles the previous bitmap.
+
+### Phase 4 dependencies
+
+| Library | Why | Cost |
+| --- | --- | --- |
+| `com.google.mlkit:text-recognition:16.0.0` | On-device OCR for receipts | Bundled Latin model, ~4 MB; no network, no Play services |
+| `com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1` | Camera, edge detection, crop, multi-page | Play services module; absent on some devices, so the editor always offers the other two routes |
+
+**No INTERNET permission, still.** The recogniser ships its model in the APK and the scanner is a
+Play services module, so Phase 4 added no permission at all — the manifest comment says so
+explicitly.
+
+**Schema version 3** adds `documents` and `search_index` in `Migrations.kt` (`MIGRATION_2_3`),
+which also backfills the index from existing items and tasks so search works on day one after an
+upgrade.
 
 ---
 
@@ -379,7 +442,7 @@ ML Kit and Play Billing are deliberately absent; each arrives with the phase tha
 | --- | --- |
 | 1 | Foundation: packages, design system, navigation shell, database, placeholders |
 | 2 | Items, rooms, tasks and recurrence: editors, recurrence engine with tests, room management, completed item screen |
-| 3 | Timeline: month strip, grouping, swipe to complete/snooze, daily WorkManager reminders, deep links ← this branch |
-| 4 | Documents, ML Kit scanning + on-device OCR, vault grid with filters, global search, orphan-file sweep |
+| 3 | Timeline: month strip, grouping, swipe to complete/snooze, daily WorkManager reminders, deep links |
+| 4 | Documents, ML Kit scanning + on-device OCR, vault grid with filters, global search, orphan-file sweep ← this branch |
 | 5 | Motion: shared-element item hero, container transforms, completion choreography, parallax headers, predictive back |
 | 6 | Break mode, home health score, warranty radar, weekend batch, cost view, PDF handover, Glance widget, Play Billing unlock, biometric lock, ZIP backup/restore, tested migrations |

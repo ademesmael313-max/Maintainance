@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.upkeep.app.core.database.UpkeepDatabase
 import com.upkeep.app.core.database.dao.DocumentDao
 import com.upkeep.app.core.database.dao.ItemDao
+import com.upkeep.app.core.database.dao.SearchDao
 import com.upkeep.app.core.database.entity.ItemEntity
 import com.upkeep.app.core.model.ItemWithRoom
 import javax.inject.Inject
@@ -15,7 +16,9 @@ class ItemRepository @Inject constructor(
     private val database: UpkeepDatabase,
     private val itemDao: ItemDao,
     private val documentDao: DocumentDao,
+    private val searchDao: SearchDao,
     private val photoStore: PhotoStore,
+    private val documentStore: DocumentStore,
 ) {
 
     fun observeItems(): Flow<List<ItemEntity>> = itemDao.observeAll()
@@ -54,9 +57,19 @@ class ItemRepository @Inject constructor(
      */
     suspend fun deleteItem(itemId: Long) {
         val item = itemDao.getById(itemId) ?: return
-        val documentPaths = documentDao.getPathsForItem(itemId)
-        database.withTransaction { itemDao.delete(item) }
-        documentPaths.forEach { path -> photoStore.delete(path) }
+        val documentFiles = documentDao.getFilesForItem(itemId)
+        database.withTransaction {
+            // Before the delete: the statement finds the item's tasks and documents by asking
+            // the tables, and a cascade has already removed them by the time it would run
+            // after. The triggers also cover these rows; doing it here means the index cannot
+            // depend on whether this SQLite build fires triggers for cascaded deletes.
+            searchDao.deleteForItem(itemId)
+            itemDao.delete(item)
+        }
+        documentFiles.forEach { files ->
+            documentStore.delete(files.filePath)
+            documentStore.delete(files.thumbnailPath)
+        }
         photoStore.delete(item.photoPath)
     }
 }

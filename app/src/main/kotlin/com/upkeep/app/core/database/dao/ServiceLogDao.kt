@@ -25,6 +25,10 @@ interface ServiceLogDao {
     )
     fun observeForItem(itemId: Long): Flow<List<ServiceLogEntity>>
 
+    /** Every completion photo path, so the orphan sweep never deletes a live file. */
+    @Query("SELECT photo_path FROM service_logs WHERE photo_path IS NOT NULL")
+    suspend fun getAllPhotoPaths(): List<String>
+
     @Insert
     suspend fun insert(log: ServiceLogEntity): Long
 

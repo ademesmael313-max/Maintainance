@@ -1,13 +1,16 @@
 package com.upkeep.app
 
 import android.app.Application
+import com.upkeep.app.core.di.CoreEntryPoint
 import com.upkeep.app.core.notifications.ReminderScheduler
 import com.upkeep.app.core.notifications.UpkeepNotifications
+import dagger.hilt.EntryPointAccessors
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 @HiltAndroidApp
 class UpkeepApplication : Application() {
@@ -26,5 +29,18 @@ class UpkeepApplication : Application() {
         // 13 the permission dialog is more meaningful once the user can see what it is for.
         UpkeepNotifications.createChannels(this)
         reminderScheduler.start(applicationScope)
+
+        // Housekeeping, off the main thread and never in the way: rebuild the search index if
+        // it is empty, then delete files no row refers to (the leftovers of a crash between a
+        // copy and a save). Both are best effort; failing here must not stop the app.
+        applicationScope.launch {
+            runCatching {
+                val entryPoint = EntryPointAccessors.fromApplication(
+                    this@UpkeepApplication,
+                    CoreEntryPoint::class.java,
+                )
+                entryPoint.documentRepository().runMaintenance()
+            }
+        }
     }
 }

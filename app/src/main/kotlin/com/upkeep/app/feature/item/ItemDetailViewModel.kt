@@ -5,11 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.upkeep.app.core.common.parseMoneyToMinor
+import com.upkeep.app.core.data.DocumentRepository
 import com.upkeep.app.core.data.ItemRepository
 import com.upkeep.app.core.data.PhotoStore
 import com.upkeep.app.core.data.SettingsRepository
 import com.upkeep.app.core.data.TaskCompletion
 import com.upkeep.app.core.data.TaskRepository
+import com.upkeep.app.core.database.dao.DocumentWithItem
 import com.upkeep.app.core.database.entity.ItemEntity
 import com.upkeep.app.core.database.entity.ServiceLogEntity
 import com.upkeep.app.core.database.entity.TaskEntity
@@ -35,6 +37,7 @@ data class ItemDetailContent(
     val roomName: String?,
     val tasks: List<TaskEntity>,
     val logs: List<ServiceLogEntity>,
+    val documents: List<DocumentWithItem>,
     val totalSpentMinor: Long,
     val currencyCode: String,
 )
@@ -60,6 +63,7 @@ class ItemDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val itemRepository: ItemRepository,
     private val taskRepository: TaskRepository,
+    private val documentRepository: DocumentRepository,
     private val photoStore: PhotoStore,
     settingsRepository: SettingsRepository,
 ) : ViewModel() {
@@ -76,13 +80,27 @@ class ItemDetailViewModel @Inject constructor(
     private val _showDeleteDialog = MutableStateFlow(false)
     val showDeleteDialog: StateFlow<Boolean> = _showDeleteDialog.asStateFlow()
 
+    /** The four flows that change on every edit; combined first so the total can join them. */
+    private data class LiveRows(
+        val itemWithRoom: com.upkeep.app.core.model.ItemWithRoom?,
+        val tasks: List<TaskEntity>,
+        val logs: List<ServiceLogEntity>,
+        val documents: List<DocumentWithItem>,
+    )
+
     val uiState: StateFlow<ItemDetailUiState> = combine(
-        itemRepository.observeItemWithRoom(route.itemId),
-        taskRepository.observeTasksForItem(route.itemId),
-        taskRepository.observeLogsForItem(route.itemId),
+        combine(
+            itemRepository.observeItemWithRoom(route.itemId),
+            taskRepository.observeTasksForItem(route.itemId),
+            taskRepository.observeLogsForItem(route.itemId),
+            documentRepository.observeForItem(route.itemId),
+        ) { itemWithRoom, tasks, logs, documents ->
+            LiveRows(itemWithRoom, tasks, logs, documents)
+        },
         taskRepository.observeTotalSpent(route.itemId),
         settingsRepository.settings,
-    ) { itemWithRoom, tasks, logs, totalSpent, settings ->
+    ) { rows, totalSpent, settings ->
+        val itemWithRoom = rows.itemWithRoom
         if (itemWithRoom == null) {
             ItemDetailUiState.NotFound
         } else {
@@ -90,8 +108,9 @@ class ItemDetailViewModel @Inject constructor(
                 ItemDetailContent(
                     item = itemWithRoom.item,
                     roomName = itemWithRoom.roomName,
-                    tasks = tasks,
-                    logs = logs,
+                    tasks = rows.tasks,
+                    logs = rows.logs,
+                    documents = rows.documents,
                     totalSpentMinor = totalSpent,
                     currencyCode = itemWithRoom.item.currencyCode ?: settings.currencyCode,
                 ),

@@ -96,6 +96,9 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.coil.compose)
 
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.document.scanner)
+
     testImplementation(libs.junit)
 
     androidTestImplementation(libs.androidx.test.ext.junit)
